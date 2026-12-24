@@ -13,8 +13,8 @@ EVENTS=""                # events per job
 FLAT=""
 PDG=11                   # pdgId for flat spectrum (default 11)
 FIELD="Offline/Mu2eG4/geom/bfgeom_no_tsu_ps_v01.txt"  # optional field map override
-STARTMOM=0               # for flat spectrum
-ENDMOM=110               # for flat spectrum
+STARTMOM=""              # for flat spectrum (default 0) and DIOtail
+ENDMOM=""                # for flat spectrum (default 110) and DIOtail
 OWNER="mu2e"
 RUN=1202
 SET_FNAMES=True
@@ -43,8 +43,8 @@ Optional:
   --fcl              FILE   FCL file to #include
   --flat             STR    Flat spectrum option, e.g. FlatMuDaughter
   --pdg              PDG    PDGid of particles to process (default: 11)
-  --start_mom        MOM    Start momentum (default: 0)
-  --end_mom          MOM    End momentum (default: 110)
+  --start_mom        MOM    Start momentum (default: 0 for flat, that of the job file for DIOtail)
+  --end_mom          MOM    End momentum (default: 110 for flat, that of the job file for DIOtail)
   --field            FILE   Overridden field map
   --owner            STR    (default: mu2e)
   --run              INT    (default: 1202)
@@ -180,8 +180,8 @@ if [[ -n "$JSON_FILE" ]]; then
   JOBS=$(jq -r ".[$JSON_INDEX].njobs" "$JSON_FILE")
   EVENTS=$(jq -r ".[$JSON_INDEX].events" "$JSON_FILE")
   RUN=$(jq -r ".[$JSON_INDEX].run" "$JSON_FILE")
-  STARTMOM=$(jq -r ".[$JSON_INDEX].start_mom" "$JSON_FILE")
-  ENDMOM=$(jq -r ".[$JSON_INDEX].end_mom" "$JSON_FILE")
+  STARTMOM=$(jq -r ".[$JSON_INDEX].start_mom // empty" "$JSON_FILE")
+  ENDMOM=$(jq -r ".[$JSON_INDEX].end_mom // empty" "$JSON_FILE")
   SIMJOB_SETUP=$(jq -r ".[$JSON_INDEX].simjob_setup" "$JSON_FILE")
 fi
 
@@ -218,16 +218,20 @@ if [[ "${SET_FNAMES}" == "True" ]]; then
 fi
 
 if [[ "${DESC}" == "DIOtail"* ]]; then
-  echo physics.producers.generate.decayProducts.spectrum.ehi: ${ENDMOM} >> primary.fcl
-  echo physics.producers.generate.decayProducts.spectrum.elow: ${STARTMOM} >> primary.fcl
+  if [[ -n "${ENDMOM}" ]]; then
+    echo physics.producers.generate.decayProducts.spectrum.ehi: ${ENDMOM} >> primary.fcl
+  fi
+  if [[ -n "${STARTMOM}" ]]; then
+    echo physics.producers.generate.decayProducts.spectrum.elow: ${STARTMOM} >> primary.fcl
+  fi
   echo physics.filters.GenFilter.maxr_min: 320 >> primary.fcl
   echo physics.filters.GenFilter.maxr_max: 500 >> primary.fcl
 fi
 
 if [[ "${FLAT}" == "FlatMuDaughter" ]]; then
   echo physics.producers.generate.pdgId: ${PDG} >> primary.fcl
-  echo physics.producers.generate.startMom: ${STARTMOM} >> primary.fcl
-  echo physics.producers.generate.endMom: ${ENDMOM} >> primary.fcl
+  echo physics.producers.generate.startMom: ${STARTMOM:-0} >> primary.fcl
+  echo physics.producers.generate.endMom: ${ENDMOM:-110} >> primary.fcl
 fi
 
 if [[ -n "$SIMJOB_SETUP" ]]; then

@@ -6,7 +6,7 @@
 #
 # Usage: ./Production/Scripts/generate_Primary.sh --primary CeEndpoint --campaign MDC2020 --pver v --sver p --type Muminus --njobs 1000 --events 4000 --pdg 11 --start 0 --end 110 --field Offline/Mu2eG4/geom/bfgeom_reco_altDS11_helical_v01.txt
 #
-# Note: User can omit flat (pdg, startmom and enedmom) arguments without issue. Field argument also generally will not be used
+# Note: User can omit flat (pdg, start and end) arguments without issue. DIOtail without start or end keeps the energy limit of its job file. Field argument also generally will not be used
 # 
 # 
 
@@ -23,8 +23,8 @@ EVENTS="" # is the number of events/job
 FLAT=""
 PDG=11 #is the pdgId of the particle to generate (for flat only)
 FIELD="Offline/Mu2eG4/geom/bfgeom_no_tsu_ps_v01.txt" #optional (for changing field map)
-STARTMOM=0 # optional (for flat only)
-ENDMOM=110 # optional (for flat only)
+STARTMOM="" # optional (for flat, default 0, and DIOtail)
+ENDMOM="" # optional (for flat, default 110, and DIOtail)
 OWNER=mu2e
 RUN=1202
 CAT="Cat"
@@ -41,15 +41,15 @@ usage() {
   [ --events events per job ]
   [ --flat (opt) set to flat type ]
   [ --pdg (opt) for Flat spectra ]
-  [ --start (opt) for Flat spectra ]
-  [ --end (opt) for Flat spectra ]
+  [ --start (opt) for Flat spectra, default 0, and DIOtail, default the lower limit in its job file ]
+  [ --end (opt) for Flat spectra, default 110, and DIOtail, default the upper limit in its job file ]
   [ --field (opt) for special runs ]
   [ --owner (opt) default mu2e ]
   [ --run (opt) default 1202 ]
   [ --cat(opt) default Cat ]
   [ --setup (opt) expllicit simjob setup ]
 
-  bash gen_Primary.sh --primary DIOTail --type Muminus --campaign MDC2020 --pver z_sm3 --sver p --njobs 100 --events 100 --start 75 --end 95 --setup /cvmfs/mu2e.opensciencegrid.org/Musings/SimJob/MDC2020ag/setup.sh
+  bash gen_Primary.sh --primary DIOtail --type Muminus --campaign MDC2020 --pver z_sm3 --sver p --njobs 100 --events 100 --start 75 --end 95 --setup /cvmfs/mu2e.opensciencegrid.org/Musings/SimJob/MDC2020ag/setup.sh
   " 1>&2
 }
 
@@ -191,16 +191,16 @@ fi
 echo physics.filters.TargetStopResampler.fileNames : [\"${STOPS_LOCATION}\"] >> primary.fcl
 
 if [[ "${PRIMARY}" == "DIOtail"* ]]; then
-  echo physics.producers.generate.decayProducts.spectrum.ehi: ${ENDMOM}        >> primary.fcl
-  echo physics.producers.generate.decayProducts.spectrum.elow: ${STARTMOM}    >> primary.fcl
+  [[ -n ${ENDMOM} ]] && echo physics.producers.generate.decayProducts.spectrum.ehi: ${ENDMOM}        >> primary.fcl
+  [[ -n ${STARTMOM} ]] && echo physics.producers.generate.decayProducts.spectrum.elow: ${STARTMOM}    >> primary.fcl
   echo physics.filters.GenFilter.maxr_min : 320 >> primary.fcl
   echo physics.filters.GenFilter.maxr_max: 500 >> primary.fcl
 fi
 
 if [[ "${FLAT}" == "FlatMuDaughter" ]]; then
   echo physics.producers.generate.pdgId: ${PDG}            >> primary.fcl
-  echo physics.producers.generate.startMom: ${STARTMOM}    >> primary.fcl
-  echo physics.producers.generate.endMom: ${ENDMOM}        >> primary.fcl
+  echo physics.producers.generate.startMom: ${STARTMOM:-0}    >> primary.fcl
+  echo physics.producers.generate.endMom: ${ENDMOM:-110}        >> primary.fcl
 fi
 
 if [[ -n $SETUP ]]; then
