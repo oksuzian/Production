@@ -21,6 +21,15 @@ physics.producers.generate : {
     @local::Pileup.dioGenTool
   ]
 }
+physics.filters.TargetStopResampler.mu2e.products : {
+  genParticleMixer: { mixingMap: [ [ "beamResampler", "" ] ] }
+  simParticleMixer: { mixingMap: [ [ "PolyStopFilter", "" ] ] }
+  stepPointMCMixer: { mixingMap: [ [ "PolyStopFilter:virtualdetector", ":" ] ] }
+  volumeInfoMixer: {
+    srInput: "compressPVPolyStops"
+    evtOutInstanceName: "eventlevel"
+  }
+}
 outputs.Output.fileName: "dts.owner.MuPolyStopPileup.version.sequencer.art"
 
 # Change to DIO on Carbon
