@@ -73,7 +73,7 @@ STMPileup: {
           genParticleMixer: { mixingMap: [ [ "compressDetStepMCsSTM", "" ] ] }
           simParticleMixer: { mixingMap: [ [ "compressDetStepMCsSTM", "" ] ] }
           stepPointMCMixer: { mixingMap: [ [ "compressDetStepMCsSTM:", ":" ] ] } # virtualdetector
-          simTimeOffset : "protonTimeOffset"
+          # no simTimeOffset: the times in the input already include the proton pulse
           volumeInfoMixer: {
             srInput: "g4run"
             evtOutInstanceName: "eventlevel"
@@ -130,7 +130,7 @@ STMPileup: {
     "keep mu2e::StatusG4_*_*_*"
   ]
   # define some common sequences
-  stmResamplerSequence : [genCounter, protonTimeOffset, stmResampler]
+  stmResamplerSequence : [genCounter, stmResampler]
 
   VDResamplerSource : {
     module_type : RootInput

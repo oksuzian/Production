@@ -110,7 +110,6 @@ outputs: {
       "keep art::EventIDs_*_*_*",
       "keep mu2e::StepPointMCs_compressSTMDet_*_STMResampler",
       "keep mu2e::SimParticlemv_compressSTMDet_*_STMResampler",
-      "keep mu2e::SimTimeOffset_protonTimeOffset_*_STMResampler",
       "keep mu2e::PhysicalVolumeInfomvs_*_*_*"
     ]
     fileName : "dts.plesniak.STMDet.version.sequencer.art"
