@@ -148,6 +148,11 @@ if (( OPTIND <= $# )); then
   exit_abnormal
 fi
 
+# needed below to look up the filter of the primary
+if [[ ${ENSEMBLE} == 0 ]]; then
+  : "${PRODUCTION_INC:?is not set: set up Muse with Production first}"
+fi
+
 # basic tests
 if [[ ${PRIMARY_DATASET} == "" || ${MIXIN_VERSION} == "" || ${OUTPUT_VERSION} == "" || ${PBEAM} == "" || ${DBPURPOSE} == "" ]]; then
   echo "Missing arguments: exit"
@@ -270,7 +275,10 @@ if [ "${ENSEMBLE}" == 0 ]; then
     filter="Production/JobConfig/mixing/filters/${PRIMARY_DESC}.fcl"
   fi
   if test -f "${PRODUCTION_INC}/${filter}"; then
+    echo "Using the pileup filter ${filter}"
     echo "#include \"${filter}\"" >> mix.fcl
+  else
+    echo "No pileup filter for ${PRIMARY_DESC}"
   fi
 fi
 
