@@ -33,16 +33,16 @@ fi
 
 # Calculate total generated events by extrapolating from sampled files
 # OPTIMIZATION: Use SAM's metadata query to get dh.gencount directly
-sample_sum=$(samweb list-definition-files "$dataset" 2>/dev/null | \
+# A dataset may hold fewer than $sample_files files, so count the files that were read
+read -r sample_sum sampled < <(samweb list-definition-files "$dataset" 2>/dev/null | \
   head -"$sample_files" | while read file; do
     samweb get-metadata "$file" 2>/dev/null | awk '/dh.gencount/ {print $2}'
-  done | awk '{sum += $1} END {print sum+0}')
+  done | awk '{sum += $1; n++} END {print sum+0, n+0}')
 
 # Extrapolate to total number of files
-if (( sample_sum > 0 && sample_files > 0 )); then
-  avg_per_file=$((sample_sum / sample_files))
-  generated=$((avg_per_file * nfiles))
-  echo "Debug: Sampled $sample_files files for dh.gencount, sum=$sample_sum, avg=$avg_per_file, extrapolated=$generated" >&2
+if (( sample_sum > 0 )); then
+  generated=$((sample_sum * nfiles / sampled))
+  echo "Debug: Sampled $sampled files for dh.gencount, sum=$sample_sum, extrapolated=$generated" >&2
 else
   generated=0
 fi
