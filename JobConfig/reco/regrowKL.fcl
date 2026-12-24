@@ -46,3 +46,6 @@ outputs: {
 physics.trigger_paths : [ RegrowPath ]
 physics.end_paths : [ OutputPath ]
 services.TimeTracker.printSummary: true
+# KKLine fits are made without field (NoField.fcl). For tracks from Extracted.fcl set its geometry too:
+# services.GeometryService.inputFile: "Offline/Mu2eG4/geom/geom_common_extracted.txt"
+services.GeometryService.bFieldFile: "Offline/Mu2eG4/geom/bfgeom_no_field.txt"
