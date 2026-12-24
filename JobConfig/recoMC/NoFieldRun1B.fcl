@@ -86,6 +86,13 @@ physics.producers.CosmicKKLine.ModuleSettings.FitParticle: 13
 physics.producers.CosmicKKLine.ModuleSettings.SeedMomentum  : 200.
 physics.producers.SelectReco.KalSeedCollections : [ @sequence::physics.producers.SelectReco.KalSeedCollections, "CosmicKKLine" ]
 
+# Fit direction for beam particles. LineFinder always returns a line that points
+# down, so without this about half of the electron and proton fits go upstream.
+# Keep these lines after the CosmicKKLine block: CosmicKKLine copies KKLine, and
+# cosmic muons do travel down, so they must not be given a direction.
+physics.producers.KKLine.FitDirection : @local::FitDir.downstream
+physics.producers.ProtonKKLine.FitDirection : @local::FitDir.downstream
+
 # Final config
 outputs.KinematicLineOutput.outputCommands: [
    @sequence::outputs.KinematicLineOutput.outputCommands,
