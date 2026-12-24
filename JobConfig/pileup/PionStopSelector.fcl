@@ -12,13 +12,13 @@ physics: {
       module_type: ParticleCodeFilter
       SimParticles : TargetPiStopFilter
       ParticleCodes : [ [211, "uninitialized","mu2eKillerVolume" ] ] # Pi+, * ,mu2eKillerVolume
-      PrintLevel : 2
+      PrintLevel : 0
     }
     piminusSelector: {
       module_type: ParticleCodeFilter
       SimParticles : TargetPiStopFilter
       ParticleCodes : [ [-211, "uninitialized" ,  "mu2eKillerVolume" ] ] # Pi-, *,mu2eKillerVolume
-      PrintLevel : 2
+      PrintLevel : 0
     }
   }
   selectPiminus : [piminusSelector, piminusStopCounter]
