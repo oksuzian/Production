@@ -31,7 +31,12 @@ physics.filters: {
 
 physics.EndPath : [ LoopHelixOutput, CentralHelixOutput ]
 physics.end_paths : [ EndPath ]
+# save the passive-material crossings found during extrapolation (DS shells, concrete, CRV strongbacks) in the
+# KalSeed intersections
+physics.producers.KKCHmu.KKFitSettings.SaveMaterialXings : true
 
+#include "Production/JobConfig/reco/NoPileup_epilog.fcl"
+#include "Production/JobConfig/reco/OffSpillTiming_epilog.fcl"
 #include "Production/JobConfig/recoMC/epilog.fcl"
 #include "Production/JobConfig/reco/run1a_epilog.fcl"
 #include "Production/JobConfig/common/epilog.fcl"
