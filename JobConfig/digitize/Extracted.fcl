@@ -8,4 +8,4 @@ physics.trigger_paths : ["DigitizePath", @sequence::physics.TriggerableBits, @se
 # use extracted geometry
 #include "Production/JobConfig/common/epilog_Extracted.fcl"
 # override CRV lookup tables, photon yields, etc. for the extracted position
-#include "Offline/CRVResponse/fcl/epilog_extracted.fcl"
+#include "Offline/CRVResponse/fcl/epilog_extracted_v03.fcl"
