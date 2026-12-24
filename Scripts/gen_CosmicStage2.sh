@@ -115,18 +115,28 @@ else
   echo "outputs.PrimaryOutput.fileName        : \"dts.owner.Cosmic${S1GEN}${S1TYPE}.version.sequencer.art\"" >> ResampleS1.fcl
 fi
 
-if [[ -n $APPEND ]]; then
-    cat $APPEND  >> ResampleS1.fcl
-fi
-
 OUTCONF=${CAMPAIGN}${OUTPUT_VERSION}
 S1CONF=${CAMPAIGN}${S1_VERSION}
 
 if [[ -n $DSSTOPS ]]; then
   echo "Using user-provided input list of DS Stops $DSSTOPS"
+  echo "WARNING: every job starts at the first event of its DS Stops file; set physics.filters.CosmicResampler.mu2e.MaxEventsToSkip with --append to avoid that"
 else
   DSSTOPS="CosmicDSStops.txt"
-  samweb list-definition-files sim.mu2e.CosmicDSStops${S1GEN}${S1TYPE}.${S1CONF}.art  > ${DSSTOPS}
+  dataset=sim.mu2e.CosmicDSStops${S1GEN}${S1TYPE}.${S1CONF}.art
+  samweb list-definition-files ${dataset}  > ${DSSTOPS}
+  # let the jobs start at random events of their file: the max skip is the mean number of events per file
+  nfiles=$(samCountFiles.sh ${dataset})
+  nevts=$(samCountEvents.sh ${dataset})
+  if ! let nskip=nevts/nfiles; then
+    echo "Can't get the number of events per file of ${dataset}"
+    exit 1
+  fi
+  echo physics.filters.CosmicResampler.mu2e.MaxEventsToSkip: ${nskip} >> ResampleS1.fcl
+fi
+
+if [[ -n $APPEND ]]; then
+    cat $APPEND  >> ResampleS1.fcl
 fi
 
 if [[ -n $SETUP ]]; then
