@@ -44,8 +44,7 @@ physics.end_paths : [ EndPath ] # needed for generate_fcl
 
 services.scheduler.wantSummary: true
 
-services.ProditionsService.strawResponse.truncateLongitudinal : false
-services.ProditionsService.strawResponse.rmsLongErrors : false
+#include "Production/Processing/straightline_epilog.fcl"
 
 physics.producers.makePH.MaxDS : 1
 physics.producers.makePH.TestFlag : false

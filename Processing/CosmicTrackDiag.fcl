@@ -35,6 +35,8 @@ physics.end_paths : [ EndPath ] # needed for generate_fcl
 
 services.scheduler.wantSummary: true
 
+#include "Production/Processing/straightline_epilog.fcl"
+
 physics.analyzers.CosmicTrackDiag.shdiag : true
 physics.analyzers.CosmicTrackDiag.ubresids : true
 physics.analyzers.CosmicTrackDiag.CosmicTrackSeedCollection : CosmicTrackFinderTimeFit

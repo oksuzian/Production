@@ -1,0 +1,2 @@
+# straw response of the straight line fit; the residual ntuple must use the same
+services.ProditionsService.strawResponse.truncateLongitudinal : false
