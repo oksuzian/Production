@@ -15,7 +15,9 @@ outputs: {
     fileName: @nil
     outputCommands : [ "drop *_*_*_*",
       @sequence::Reconstruction.GeneralProducts,
-      @sequence::Reconstruction.HighRecoProducts
+      @sequence::Reconstruction.HighRecoProducts,
+      "drop *_Trig*KSFMC_*_*",
+      "drop *_TT*MC_*_*"
     ]
   }
 }

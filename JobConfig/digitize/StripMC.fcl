@@ -16,6 +16,7 @@ outputs: {
       @sequence::Digitize.GeneralProducts,
       @sequence::Digitize.DigiProducts,
       @sequence::Digitize.TriggerProducts,
+      "drop *_Trig*KSFMC_*_*",
       "drop *_TT*MC_*_*"
     ]
   }
