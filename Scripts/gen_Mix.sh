@@ -12,7 +12,7 @@ usage() {
   [ --pbeam proton beam intensity e.g. Mix1BB (one Booster Batch), Mix2BB, MixLow, or MixSeq (sequential)]
   [ --dbpurpose purpose of db e.g. perfect, startup, best  ]
   [ --dbversion db version ]
-  [ --early (opt) for early digitization.  Intensity will be set to 'Low' ]
+  [ --early (opt, takes no value) for early digitization.  Intensity will be set to MixLow ]
   [ --merge-events (opt) merge events, default 5000 ]
   [ --owner (opt) default mu2e ]
   [ --field (opt) default = DS +TSD, override for special runs ]
@@ -81,8 +81,7 @@ while getopts ":-:" options; do
           OPTIND=$(( $OPTIND + 1 ))
           ;;
         early)
-          EARLY=${!OPTIND}
-          OPTIND=$(( $OPTIND + 1 ))
+          EARLY="Early"
           ;;
         merge-events)
           MERGE_EVENTS=${!OPTIND}
@@ -163,7 +162,7 @@ if [[ ${EARLY} == "Early" ]]; then
   ELENMIXIN=1
   MUSTOPNMIXIN=1
   MUBEAMNMIXIN=1
-  PBEAM="Low"
+  PBEAM="MixLow"
 fi
 
 # define configuration fields for primary, mixin, and output
@@ -206,14 +205,14 @@ samweb list-definition-files "dts.mu2e.${EARLY}NeutralsFlashCat.${MIXINCONF}.art
 samweb list-definition-files "dts.mu2e.MuStopPileupCat.${MIXINCONF}.art" > ${MUSTOPPILEUP}
 
 # calculate the max skip from the dataset
-nfiles=$(samCountFiles.sh "dts.mu2e.MuBeamFlashCat.${MIXINCONF}.art")
-nevts=$(samCountEvents.sh "dts.mu2e.MuBeamFlashCat.${MIXINCONF}.art")
+nfiles=$(samCountFiles.sh "dts.mu2e.${EARLY}MuBeamFlashCat.${MIXINCONF}.art")
+nevts=$(samCountEvents.sh "dts.mu2e.${EARLY}MuBeamFlashCat.${MIXINCONF}.art")
 let nskip_MuBeamFlash=nevts/nfiles
-nfiles=$(samCountFiles.sh "dts.mu2e.EleBeamFlashCat.${MIXINCONF}.art")
-nevts=$(samCountEvents.sh "dts.mu2e.EleBeamFlashCat.${MIXINCONF}.art")
+nfiles=$(samCountFiles.sh "dts.mu2e.${EARLY}EleBeamFlashCat.${MIXINCONF}.art")
+nevts=$(samCountEvents.sh "dts.mu2e.${EARLY}EleBeamFlashCat.${MIXINCONF}.art")
 let nskip_EleBeamFlash=nevts/nfiles
-nfiles=$(samCountFiles.sh "dts.mu2e.NeutralsFlashCat.${MIXINCONF}.art")
-nevts=$(samCountEvents.sh "dts.mu2e.NeutralsFlashCat.${MIXINCONF}.art")
+nfiles=$(samCountFiles.sh "dts.mu2e.${EARLY}NeutralsFlashCat.${MIXINCONF}.art")
+nevts=$(samCountEvents.sh "dts.mu2e.${EARLY}NeutralsFlashCat.${MIXINCONF}.art")
 let nskip_NeutralsFlash=nevts/nfiles
 nfiles=$(samCountFiles.sh "dts.mu2e.MuStopPileupCat.${MIXINCONF}.art")
 nevts=$(samCountEvents.sh "dts.mu2e.MuStopPileupCat.${MIXINCONF}.art")
@@ -321,9 +320,9 @@ echo "parfile: $parfile"
 
 test_fcl=${parfile}.fcl
 mu2ejobfcl --jobdef $parfile --index 0 --default-proto root --default-loc tape \
-  --location "dts.mu2e.MuBeamFlashCat.${MIXINCONF}.art:tape"  \
-  --location "dts.mu2e.NeutralsFlashCat.${MIXINCONF}.art:disk"  \
-  --location "dts.mu2e.EleBeamFlashCat.${MIXINCONF}.art:disk"  \
+  --location "dts.mu2e.${EARLY}MuBeamFlashCat.${MIXINCONF}.art:tape"  \
+  --location "dts.mu2e.${EARLY}NeutralsFlashCat.${MIXINCONF}.art:disk"  \
+  --location "dts.mu2e.${EARLY}EleBeamFlashCat.${MIXINCONF}.art:disk"  \
   --location "dts.mu2e.MuStopPileupCat.${MIXINCONF}.art:disk"  \
   > ${test_fcl}
 cat ${test_fcl}
