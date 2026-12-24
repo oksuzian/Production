@@ -126,6 +126,7 @@
             "services.GeometryService.bFieldFile": "Offline/Mu2eG4/geom/bfgeom_no_tsu_ps_v01.txt",
             "physics.producers.generate.decayProducts.spectrum.elow": 95,
             "physics.producers.generate.decayProducts.spectrum.ehi": 1000,
+            "physics.filters.GenFilter.filterMaxR": true,
             "physics.filters.GenFilter.maxr_min": 320,
             "physics.filters.GenFilter.maxr_max": 500
         },
