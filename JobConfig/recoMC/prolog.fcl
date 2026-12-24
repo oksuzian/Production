@@ -87,7 +87,9 @@ RecoMC : {
     "keep *_SelectReco_*_*"
   ]
   GeneralMCProducts : [
-    @sequence::Digitize.GeneralMCProducts
+    @sequence::Digitize.GeneralMCProducts,
+    # its pointers go to the compressDigiMCs SimParticles, which are not kept; compressRecoMCs has the valid copy
+    "drop mu2e::PrimaryParticle_compressDigiMCs_*_*"
   ]
 }
 
