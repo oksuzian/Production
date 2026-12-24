@@ -10,7 +10,7 @@ mu2einit
 source /cvmfs/mu2e.opensciencegrid.org/Musings/AnalysisMDC2025/v02_02_00/setup.sh
 ```
 
-`samweb`, `mu2eDatasetFileList`, `samDatasetsSummary.sh`, `mu2e` and `hadd` must be in PATH; `signal` and `mix` check.
+`samweb`, `mu2eDatasetFileList`, `samDatasetsSummary.sh`, `samCountEvents.sh`, `mu2e` and `hadd` must be in PATH; `signal` and `mix` check.
 
 1. **Make your own workroot.** `signal` and `mix` write under `<workroot>/<TAG>/`, so don't run them in the production work area. Copy the MDS's manifest into a directory of your own, and either `cd` there or pass `--workroot` to every command. Check the tag is ready:
 
@@ -34,6 +34,7 @@ MDS4b is `MDC2025ax`, and the signal used with it is the `MDC2025ba` sample, so 
 
 * `--signal`: the signal process; `signal` finds a compatible `mcs` dataset in SAM and prints which one it used (or pass `--signalmcs`)
 * `--rate`: $R_{\mu e}$
+* `--recoeff` (not needed here): the signal efficiency. By default it is the stored events divided by the generated events of the signal dataset, 0.414 for this one
 * `--nexp`: how many pseudo-experiments (independent random samplings) to make
 * `--seed`: makes the yields and file choices reproducible
 * `--livetime`: seconds of known-physics livetime to use; it is rounded to whole ntuple files and capped at what is available

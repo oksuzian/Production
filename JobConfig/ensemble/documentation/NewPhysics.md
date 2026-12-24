@@ -7,7 +7,7 @@
 | Component | Description |
 | :--- | :--- |
 | **Purpose** | For each of `--nexp` pseudo-experiments, draw the number of signal events for the chosen livetime and $R_{\mu e}$, split that many reconstructed signal events off a signal sample, make their ntuple, and list it with a random choice of known-physics ntuples. |
-| **Prerequisites** | `mds.sh digireco` for this tag, and the MDS ntuples in SAM. `samweb`, `mu2eDatasetFileList`, `samDatasetsSummary.sh`, `mu2e` and `python3` in PATH. The splitter and ntuple jobs run locally with your `mu2e`: set up the same EventNtuple as the MDS ntuples (see [Known limitations](#4-known-limitations)). |
+| **Prerequisites** | `mds.sh digireco` for this tag, and the MDS ntuples in SAM. `samweb`, `mu2eDatasetFileList`, `samDatasetsSummary.sh`, `samCountEvents.sh`, `mu2e` and `python3` in PATH. The splitter and ntuple jobs run locally with your `mu2e`: set up the same EventNtuple as the MDS ntuples (see [Known limitations](#4-known-limitations)). |
 | **Outcome** | `signal/<label>/pe_<i>/mixed_files.txt` for each pseudo-experiment, ready for `mix`. |
 
 ### **Usage**
@@ -24,7 +24,7 @@ mds.sh signal --tag MDS4b --signal CeMLeadingLog --rate 1e-13 --nexp 1 --seed 1 
 | `--rate` | `1e-13` | $R_{\mu e}$. |
 | `--nexp` | `1` | Number of pseudo-experiments. |
 | `--livetime` | all | Use only this many seconds of the known-physics livetime (rounded to whole ntuple files). |
-| `--recoeff` | `0.4009075` | Signal reconstruction efficiency, applied to the mean of the drawn yield. |
+| `--recoeff` | stored / generated events of `--signalmcs`, from SAM | Signal efficiency: the fraction of the produced signal events that the sample stores. Applied to the mean of the drawn yield. |
 | `--merge` | `1` | mcs files per known-physics ntuple file (the ntuple stage's merge). |
 | `--seed` | none | Makes the signal yields and every file choice reproducible; pseudo-experiment $i$ uses seed + $i$. |
 | `--label` | `<signal>_<rate>` | Output directory `signal/<label>/`. Different labels can live side by side. |
@@ -54,7 +54,7 @@ The dts livetime is `true_beam_livetime` from `validate`. If the manifest has no
 
 #### **[2/4] Signal sample**
 
-The generated events and file count of the signal dataset (from SAM, or `--signal-ngen`) give the events per signal file.
+The generated events and file count of the signal dataset (from SAM, or `--signal-ngen`) give the events per signal file. The efficiency is the stored events divided by the generated events of this dataset, unless `--recoeff` is given; it is printed and recorded in `signal.env`.
 
 #### **[3/4] File lists**
 

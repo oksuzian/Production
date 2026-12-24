@@ -185,6 +185,11 @@ dataset_generated() {
   echo "${n:-0}"
 }
 
+# Total events stored in a dataset (empty if unknown).
+dataset_stored() {
+  samCountEvents.sh "$1" 2>/dev/null || true
+}
+
 # File count of a dataset, or "?" if SAM can't say.
 dataset_count() {
   samweb count-files "dh.dataset=$1" 2>/dev/null || echo "?"

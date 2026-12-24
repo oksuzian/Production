@@ -144,7 +144,8 @@ mode differs, and when the sample is not trigger-filtered.
 
 The number of signal events per pseudo-experiment is a Poisson draw. Its mean is
 the number produced in the on-spill livetime used, times `--recoeff`
-(`lib/yields.py signal`).
+(`lib/yields.py signal`). `--recoeff` defaults to the stored / generated events of
+the signal dataset, so each signal type gets its own efficiency.
 
 ## Checking a mixed sample
 

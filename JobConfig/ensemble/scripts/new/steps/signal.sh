@@ -18,7 +18,8 @@ Options:
   --rate 1e-13         Rmue
   --nexp 1             number of pseudo-experiments
   --livetime S         use only S seconds of the known-physics livetime [all]
-  --recoeff 0.4009075  signal reconstruction efficiency correction
+  --recoeff X          signal efficiency: the fraction of the produced signal events that
+                       --signalmcs stores [its stored / generated events, from SAM]
   --merge 1            mcs files per known-physics ntuple file (the ntuple stage merge)
   --seed N             makes the signal yield and file choices reproducible (pe i uses N+i)
   --label NAME         output directory signal/NAME [<signal>_<rate>]
@@ -36,7 +37,7 @@ Options:
 EOF
 }
 
-SIGNAL=""; SIGNALMCS=""; RATE=1e-13; NEXP=1; CHOOSE=""; RECOEFF=0.4009075; MERGE=1
+SIGNAL=""; SIGNALMCS=""; RATE=1e-13; NEXP=1; CHOOSE=""; RECOEFF=""; MERGE=1
 SEED=""; LABEL=""; MDSFILES=""; DTS_NFILES=""; SIGNAL_NGEN=""; OWNER_OPT=""; USE_REQ_LT=0; ALLOW_MISMATCH=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -60,14 +61,15 @@ while [[ $# -gt 0 ]]; do
 done
 [[ -n ${SIGNAL} ]]    || { usage; die "--signal is required"; }
 [[ ${NEXP} =~ ^[1-9][0-9]*$ ]] || die "--nexp must be a positive integer"
-for v in RATE RECOEFF MERGE; do is_number "${!v}" || die "--${v,,} must be a number"; done
+for v in RATE MERGE; do is_number "${!v}" || die "--${v,,} must be a number"; done
+[[ -z ${RECOEFF} ]] || is_number "${RECOEFF}" || die "--recoeff must be a number"
 [[ -z ${CHOOSE} ]] || is_number "${CHOOSE}" || die "--livetime must be a number"
 [[ -z ${SEED} || ${SEED} =~ ^[0-9]+$ ]] || die "--seed must be a non-negative integer"
 
 enter_workdir signal
 require_step digireco
 manifest_require beam_livetime BB duty_factor owner ds_nts ds_dts ds_dig release version dbpurpose dbversion
-require_cmds samweb mu2eDatasetFileList samDatasetsSummary.sh mu2e python3
+require_cmds samweb mu2eDatasetFileList samDatasetsSummary.sh samCountEvents.sh mu2e python3
 MDSFILES=${MDSFILES:-${ds_nts}}
 OWNER=${OWNER_OPT:-${owner}}
 LABEL=${LABEL:-${SIGNAL}_${RATE}}
@@ -203,6 +205,17 @@ N_TOTAL_SIGNAL=$(dataset_count "${SIGNALMCS}")
 [[ ${N_TOTAL_SIGNAL} =~ ^[1-9][0-9]*$ ]] || die "could not count files in ${SIGNALMCS}"
 EVENTS_PER_FILE=$(awk -v g="${NGEN}" -v n="${N_TOTAL_SIGNAL}" 'BEGIN { printf "%.0f", g / n }')
 ok "${NGEN} generated events in ${N_TOTAL_SIGNAL} files (~${EVENTS_PER_FILE} per file)"
+# The yield counts the signal events produced in the target; the files hold only
+# those that passed the filters.
+if [[ -n ${RECOEFF} ]]; then
+  ok "signal efficiency ${RECOEFF} (from --recoeff)"
+else
+  NSTORED=$(dataset_stored "${SIGNALMCS}")
+  [[ ${NSTORED} =~ ^[1-9][0-9]*$ ]] || die "could not get the stored events of ${SIGNALMCS}; pass --recoeff"
+  (( NSTORED <= NGEN )) || die "${SIGNALMCS} stores ${NSTORED} events, more than the ${NGEN} generated; pass --signal-ngen or --recoeff"
+  RECOEFF=$(awk -v s="${NSTORED}" -v g="${NGEN}" 'BEGIN { printf "%.6g", s / g }')
+  ok "signal efficiency ${RECOEFF} (${NSTORED} stored / ${NGEN} generated events)"
+fi
 log ""
 
 log "📁 [3/4] File lists..."
