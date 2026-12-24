@@ -32,6 +32,7 @@ The script defines global constants for fundamental physics interaction probabil
 The initial block establishes a connection to a database (`DbService.DbTool`) to retrieve crucial **simulation efficiencies** and normalization factors specific to a run and version (e.g., `MDC2025_best`, `v1_1`, Run `1430`).
 
 * **Database Query:** The script executes a query to the `SimEfficiencies2` table.
+* **Check:** The import fails with an error if the query fails or a row that is used below is missing.
 * **Data Extraction:** It parses the result (`rr`) to populate global variables:
     * `target_stopped_muons_per_pot`: Rate of stopped muons in the target per POT.
     * `target_stopped_pions_per_pot`: Rate of stopped pions in the target per POT.

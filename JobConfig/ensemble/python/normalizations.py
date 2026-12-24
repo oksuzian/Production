@@ -90,11 +90,19 @@ query_arguments = [
 ]
 
 # Execute the database query
-db_tool.setArgs(query_arguments)
-db_tool.run()
+if db_tool.setArgs(query_arguments) != 0 or db_tool.run() != 0:
+    raise RuntimeError("could not read the simulation efficiencies: dbTool " + " ".join(query_arguments))
 
 # Store the raw result for further processing
 rr = db_tool.getResult()
+
+# Every row read below must be there: without it a rate would keep its starting value
+needed_rows = {"MuBeamCat", "MuminusStopsCat", "IPAStopsCat", "PiBeamCat", "PiTargetStops",
+               "PiMinusFilter", "PhysicalPionStops", "PiSelectedLifeimeWeight_sampler"}
+missing_rows = needed_rows - {line.split(",")[0] for line in rr.split("\n")}
+if missing_rows:
+    raise RuntimeError("no " + ", ".join(sorted(missing_rows)) + " in the simulation efficiencies: dbTool "
+                       + " ".join(query_arguments))
 
 # Fill varaibles associated with muon stops in target
 lines= rr.split("\n")
