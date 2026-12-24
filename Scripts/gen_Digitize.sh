@@ -171,7 +171,12 @@ echo outputs.TriggeredOutput.fileName: \"dig.owner.${DIGOUT}Triggered.version.se
 echo outputs.TriggerableOutput.fileName: \"dig.owner.${DIGOUT}Triggerable.version.sequencer.art\" >> digitize.fcl
 echo outputs.Output.fileName: \"dig.owner.${DIGOUT}.version.sequencer.art\" >> digitize.fcl
 # setup database access for digi parameters
-echo services.DbService.purpose: ${CAMPAIGN}_${DBPURPOSE} >> digitize.fcl
+# only MDC2020 has purposes of its own in the database; later campaigns use the ones called Sim
+DBSIM="Sim"
+if [[ ${CAMPAIGN} == "MDC2020" ]]; then
+  DBSIM=${CAMPAIGN}
+fi
+echo services.DbService.purpose: ${DBSIM}_${DBPURPOSE} >> digitize.fcl
 echo services.DbService.version: ${DBVERSION} >> digitize.fcl
 echo services.DbService.verbose : 2 >> digitize.fcl
 if [[ -n $FIELD ]]; then

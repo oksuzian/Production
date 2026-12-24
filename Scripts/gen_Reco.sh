@@ -159,7 +159,12 @@ else
   SETUP=${DIR}/setup.sh
 fi
 
-echo 'services.DbService.purpose:' ${CAMPAIGN}'_'${DB_PURPOSE} >> reco.fcl
+# only MDC2020 has purposes of its own in the database; later campaigns use the ones called Sim
+DBSIM="Sim"
+if [[ ${CAMPAIGN} == "MDC2020" ]]; then
+  DBSIM=${CAMPAIGN}
+fi
+echo 'services.DbService.purpose:' ${DBSIM}'_'${DB_PURPOSE} >> reco.fcl
 echo 'services.DbService.version:' ${RECODB_VERSION} >> reco.fcl
 echo 'services.DbService.verbose : 2' >> reco.fcl
 if [[ $MAKESS == "true" ]];
