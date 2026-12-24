@@ -12,7 +12,7 @@ usage() { echo "Usage: $0
   [ --digitype  digitization type e.g. OnSpill, OffSpill, NoField, Extracted]
   [ --dbpurpose purpose of db e.g. perfect, startup, best  ]
   [ --dbversion db version ]
-  [ --makeSS (opt) default \"true\". override with null to not create Surface Steps
+  [ --makeSS (opt) set to true to create the Surface Steps, for dts files from before MDC2020ap, which have none; the shell must have the release of the job set up ]
   [ --merge (opt) merge factor, default 10 ]
   [ --owner (opt) default mu2e ]
   [ --samopt (opt) Options to samListLocation default \"-f --schema=root\" ]
@@ -43,7 +43,7 @@ FIELD="" #optional (for changing field map)
 OUTDESC=""
 DSTEPS=""
 CAT=""
-MAKESS="true"
+MAKESS=""
 
 # Loop: Get the next option;
 while getopts ":-:" options; do
@@ -176,9 +176,24 @@ if [[ -n $FIELD ]]; then
   echo "services.GeometryService.bFieldFile : \"${FIELD}\"" >> digitize.fcl
 fi
 OUTCONF=${CAMPAIGN}${OUTPUT_VERSION}_${DBPURPOSE}_${DBVERSION}
-if [[ -n $MAKESS ]];
+if [[ $MAKESS == "true" ]];
 then
+  # the trigger paths are read below from the release that is set up in this shell, and they differ between releases
+  if [[ ! ${MUSE_WORK_DIR} -ef $(dirname ${SETUP}) ]]; then
+    echo "--makeSS true needs the release of the job, but this shell has \"${MUSE_WORK_DIR}\". In a new shell, source ${SETUP} first"
+    exit 1
+  fi
   echo "#include \"Production/JobConfig/digitize/MakeSurfaceSteps.fcl\"">> digitize.fcl
+  # every trigger path has its own copy of the digitization sequence: put MakeSS first in each one that lacks it
+  fhicl-dump digitize.fcl > expanded.fcl || exit 1
+  TRIGPATHS=$(fhicl-get --sequence-of string physics.trigger_paths expanded.fcl) || exit 1
+  for path in ${TRIGPATHS}; do
+    path=${path#*:}
+    if ! fhicl-get --sequence-of string physics.${path} expanded.fcl | grep -qx MakeSS; then
+      echo "physics.${path} : [ \"MakeSS\", @sequence::physics.${path} ]" >> digitize.fcl
+    fi
+  done
+  rm expanded.fcl
 fi
 
 cmd="mu2ejobdef --embed digitize.fcl --setup ${SETUP} --desc ${DIGOUT} --dsconf ${OUTCONF} --inputs=${PRIMARY}.txt  --merge-factor=${MERGE}"
