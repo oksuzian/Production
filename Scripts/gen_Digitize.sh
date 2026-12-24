@@ -166,8 +166,10 @@ if [[ "${PRIMARY}" == *"Cosmic"* && "${DIGITYPE}" != "Extracted" ]]; then
     echo \#include \"Production/JobConfig/digitize/cosmic_epilog.fcl\" >> digitize.fcl
 fi
 
+# releases up to MDC2020bh and MDC2025af write two files, later ones write one; a name for a module that the release does not have is ignored
 echo outputs.TriggeredOutput.fileName: \"dig.owner.${DIGOUT}Triggered.version.sequencer.art\" >> digitize.fcl
 echo outputs.TriggerableOutput.fileName: \"dig.owner.${DIGOUT}Triggerable.version.sequencer.art\" >> digitize.fcl
+echo outputs.Output.fileName: \"dig.owner.${DIGOUT}.version.sequencer.art\" >> digitize.fcl
 # setup database access for digi parameters
 echo services.DbService.purpose: ${CAMPAIGN}_${DBPURPOSE} >> digitize.fcl
 echo services.DbService.version: ${DBVERSION} >> digitize.fcl
