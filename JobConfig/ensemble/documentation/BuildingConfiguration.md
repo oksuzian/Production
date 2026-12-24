@@ -35,7 +35,6 @@ Set up muse and mu2einit first, so that `samweb`, `mu2eDatasetFileList` and `pyt
 | `--tmin` | `350` | RPC time cut [ns]. Only 350, the cut the simulated samples have, is accepted. |
 | `--njobs` | all cosmic files | Number of cosmic files, i.e. ensemble jobs. If fewer than all, `--livetime` must be the livetime of those files. |
 | `--cosmics` | latest `dts.mu2e.CosmicSignal` | Cosmics dataset version, e.g. `MDC2025ac`. |
-| `--stops` | `MDC2025ac` | Muon-stops version. |
 | `--rmcn0` / `--rmcn1` | `1` / `0` | Include RMC 0N / 1N (1N is off until its samples are fixed). |
 | `--rpc-emin` | `50` | RPC $E_{\text{min}}$ [MeV]. |
 | `--rmc-n0-emin` / `--rmc-n1-emin` | `80` / `80` | RMC 0N / 1N $E_{\text{min}}$ [MeV]. |

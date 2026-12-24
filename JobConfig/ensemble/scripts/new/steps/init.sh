@@ -21,7 +21,7 @@ Options (defaults in brackets):
   --release MDC2025       --type physics|trigger [physics: DEM_emin 95; trigger: 75]
   --BB 1BB                --tmin 350               --njobs N [all cosmic files]
   --cosmics <REL+ver>     cosmics dataset version, e.g. MDC2025ac [latest dts.mu2e.CosmicSignal]
-  --stops MDC2025ac       --rmcn0 1|0 [1]          --rmcn1 1|0 [0]
+  --rmcn0 1|0 [1]         --rmcn1 1|0 [0]
   --rpc-emin 50  --rmc-n0-emin 80  --rmc-n1-emin 80  --rmc-kmax 90.1  --ipa-emin 70
   --owner mu2e            --run 1430               --samplingseed 1
   --dbpurpose Sim_best    --dbversion v1_1         --anaversion v02_02_00
@@ -31,7 +31,7 @@ EOF
 }
 
 RELEASE="MDC2025"; VERSION=""; LIVETIME=""; COMPUTE_LT=0
-TYPE="physics"; BB="1BB"; TMIN=350; NJOBS=""; COSMICS=""; STOPS="MDC2025ac"
+TYPE="physics"; BB="1BB"; TMIN=350; NJOBS=""; COSMICS=""
 INCLUDE_RMCN0=1; INCLUDE_RMCN1=0   # RMC 1N off by default until its samples are fixed
 RPC_EMIN=50; RMC_N0_EMIN=80; RMC_N1_EMIN=80; RMC_KMAX=90.1; IPA_EMIN=70
 OWNER="mu2e"; RUN=1430; SAMPLINGSEED=1
@@ -48,7 +48,6 @@ while [[ $# -gt 0 ]]; do
     --tmin)           TMIN=$(optval "$@"); shift 2 ;;
     --njobs)          NJOBS=$(optval "$@"); shift 2 ;;
     --cosmics)        COSMICS=$(optval "$@"); shift 2 ;;
-    --stops)          STOPS=$(optval "$@"); shift 2 ;;
     --rmcn0)          INCLUDE_RMCN0=$(optval "$@"); shift 2 ;;
     --rmcn1)          INCLUDE_RMCN1=$(optval "$@"); shift 2 ;;
     --rpc-emin)       RPC_EMIN=$(optval "$@"); shift 2 ;;
@@ -170,7 +169,6 @@ manifest_set type           "${TYPE}"
 manifest_set njobs          "${NJOBS}"
 manifest_set CosmicJob      "${COSMICS}"
 manifest_set CosmicGen      "Signal"
-manifest_set muon_stops     "${STOPS}"
 manifest_set onspilltime    "${LIVETIME}"
 if (( COMPUTE_LT )); then
   manifest_set livetime_source "computed from the chosen files: ${COSMIC_LT_NOTE}"
