@@ -8,6 +8,7 @@ services: {
 source: {
   module_type :  PBISequence 
   reconstitutedModuleLabel : PBISim
+  deprecatedInstanceName : MeanIntensity # the name used by the PBISim producers and by PBIWeight
   fileNames: [
  "/pnfs/mu2e/persistent/users/brownd/PBISequence/PBI_33344_Pathological_a",
  "/pnfs/mu2e/persistent/users/brownd/PBISequence/PBI_33344_Pathological_b",

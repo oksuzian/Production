@@ -13,6 +13,7 @@ services: {
 source: {
   module_type :  PBISequence
   reconstitutedModuleLabel : PBISim
+  deprecatedInstanceName : MeanIntensity # the name used by the PBISim producers and by PBIWeight
   fileNames: @nil
   runNumber : @nil
   integratedSummary : true
