@@ -6,19 +6,24 @@
 # $2 is the input production version
 # $3 is the output production version
 # $4 is the number of jobs
-# $5 is the project name of the BeamToVD101.fcl grid job. If not given, then it is assumed that the text file containing all the input datasets
+# $5 is the number of events per job, at most 2147483647 (art reads it as a signed 32-bit number)
+# $6 is the project name of the BeamToVD101.fcl grid job. If not given, then it is assumed that the text file containing all the input datasets
 #    are listed in a file called STMDatasetList.txt with a single line at the end containing the number of events in the named STMDatasetList.txt.
 #    This works under the assumption that all jobs in the output directory are associated with the BeamToVD101.fcl grid job
 
-if [[ ${4} == "" ]]; then
+if [[ ${5} == "" ]]; then
   echo "Missing arguments!"
   return -1
+fi
+if [[ ! ${5} =~ ^[1-9][0-9]*$ ]] || (( ${#5} > 10 || $5 > 2147483647 )); then
+  echo "The number of events per job is \"$5\", but must be from 1 to 2147483647"
+  exit 1
 fi
 
 # TODO BEFORE NEXT CAMPAIGN - rewrite this to use the SAM tools samCountFiles.sh and samCountEvents.sh
 # Create the input dataset list STMDatasetList.txt
-if [[ ${5} != "" ]]; then
-  jobDir="/pnfs/mu2e/scratch/users/"$USER"/workflow/"$5"/outstage/*/*/*/*.art"
+if [[ ${6} != "" ]]; then
+  jobDir="/pnfs/mu2e/scratch/users/"$USER"/workflow/"$6"/outstage/*/*/*/*.art"
   echo "Generating STMDatasetList.txt"
   if [ -f STMDatasetList.txt ]; then
     echo "Removing pre-existing STMDatasetList.txt"
@@ -62,7 +67,7 @@ rm -f stmResampler.fcl
 echo '#include "Production/JobConfig/pileup/STM/STMResampler.fcl"' >> stmResampler.fcl
 echo physics.filters.stmResampler.mu2e.MaxEventsToSkip: ${nSkip} >> stmResampler.fcl
 
-generate_fcl --dsconf=$1$3 --dsowner=plesniak --run-number=1404 --description=STMResampler --events-per-job=20000000000 --njobs=$4 \
+generate_fcl --dsconf=$1$3 --dsowner=plesniak --run-number=1404 --description=STMResampler --events-per-job=$5 --njobs=$4 \
   --embed stmResampler.fcl --auxinput=1:physics.filters.stmResampler.fileNames:STMDatasetListNoCount.txt # --old-seeds=seeds.plesniak.EleBeamResamplerSTM.MDC2020ab.CkMv.txt
 
 for dirname in 000 001 002 003 004 005 006 007 008 009; do
