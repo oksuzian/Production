@@ -54,7 +54,7 @@ The dts livetime is `true_beam_livetime` from `validate`. If the manifest has no
 
 #### **[2/4] Signal sample**
 
-The generated events and file count of the signal dataset (from SAM, or `--signal-ngen`) give the events per signal file. The efficiency is the stored events divided by the generated events of this dataset, unless `--recoeff` is given; it is printed and recorded in `signal.env`.
+The efficiency is the stored events divided by the generated events of this dataset, unless `--recoeff` is given; it is printed and recorded in `signal.env`. The generated events (from SAM, or `--signal-ngen`) $\times$ the efficiency, divided by the number of files, give the stored events per signal file.
 
 #### **[3/4] File lists**
 
@@ -65,11 +65,11 @@ The generated events and file count of the signal dataset (from SAM, or `--signa
 For each pseudo-experiment $i$:
 
 1.  **Signal yield:** `lib/yields.py signal` draws the number of signal events from a Poisson distribution. Its mean is the number of signal events produced in the on-spill livetime at $R_{\mu e}$ (`ce_normalization` in [Normalizations](Normalizations.md)) $\times$ `--recoeff`. It is recorded as `nsig_<i>` in `signal.env`.
-2.  **Split:** enough signal files to hold them are chosen at random, and `mu2e -c splitter.fcl` (including `Production/JobConfig/ensemble/fcl/split.fcl`, with `source.maxEvents` set to the yield) writes `mcs.<owner>.<signal>Split.<dsconf>.<i>.art`.
+2.  **Split:** enough signal files to hold them (at least half a file more than the average file size asks for) are chosen at random, and `mu2e -c splitter.fcl` (including `Production/JobConfig/ensemble/fcl/split.fcl`, with `source.maxEvents` set to the yield) writes `mcs.<owner>.<signal>Split.<dsconf>.<i>.art`.
 3.  **Ntuple:** `mu2e -c ntuple.fcl` (including `EventNtuple/fcl/from_mcs-mockdata.fcl`) writes `nts.<owner>.<signal>Split.<dsconf>.<i>.root`.
 4.  **Mixed list:** the signal ntuple and $N_{\text{known}}$ randomly chosen known-physics ntuples are shuffled into `pe_<i>/mixed_files.txt`.
 
-Both `mu2e` jobs are checked for their exit status and output file. A pseudo-experiment with no signal events skips them and lists known physics only.
+Both `mu2e` jobs are checked for their exit status and output file, and the split file must hold exactly the drawn number of events. A pseudo-experiment with no signal events skips them and lists known physics only.
 
 ### **Output**
 

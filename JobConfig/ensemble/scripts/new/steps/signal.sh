@@ -203,8 +203,7 @@ NGEN=${SIGNAL_NGEN:-$(dataset_generated "${SIGNALMCS}")}
 [[ ${NGEN} =~ ^[1-9][0-9]*$ ]] || die "could not get generated events for ${SIGNALMCS}; pass --signal-ngen"
 N_TOTAL_SIGNAL=$(dataset_count "${SIGNALMCS}")
 [[ ${N_TOTAL_SIGNAL} =~ ^[1-9][0-9]*$ ]] || die "could not count files in ${SIGNALMCS}"
-EVENTS_PER_FILE=$(awk -v g="${NGEN}" -v n="${N_TOTAL_SIGNAL}" 'BEGIN { printf "%.0f", g / n }')
-ok "${NGEN} generated events in ${N_TOTAL_SIGNAL} files (~${EVENTS_PER_FILE} per file)"
+ok "${NGEN} generated events in ${N_TOTAL_SIGNAL} files"
 # The yield counts the signal events produced in the target; the files hold only
 # those that passed the filters.
 if [[ -n ${RECOEFF} ]]; then
@@ -216,6 +215,7 @@ else
   RECOEFF=$(awk -v s="${NSTORED}" -v g="${NGEN}" 'BEGIN { printf "%.6g", s / g }')
   ok "signal efficiency ${RECOEFF} (${NSTORED} stored / ${NGEN} generated events)"
 fi
+STORED_PER_FILE=$(awk -v g="${NGEN}" -v e="${RECOEFF}" -v n="${N_TOTAL_SIGNAL}" 'BEGIN { printf "%.6g", g * e / n }')
 log ""
 
 log "📁 [3/4] File lists..."
@@ -255,7 +255,8 @@ for (( i = 1; i <= NEXP; i++ )); do
 
   : > "${pe}/mixed_files.txt"
   if (( NSIG > 0 )); then
-    nfiles=$(awk -v s="${NSIG}" -v e="${EVENTS_PER_FILE}" 'BEGIN { n = sprintf("%.0f", s / e); print (n < 1) ? 1 : n }')
+    # at least half a file more than the average file size asks for: files differ in size
+    nfiles=$(awk -v s="${NSIG}" -v e="${STORED_PER_FILE}" 'BEGIN { print int(s / e + 0.5) + 1 }')
     seeded_shuf "${pe_seed:+${pe_seed}-signal}" -n "${nfiles}" "${OUT}/signal_all.txt" > "${pe}/signal_files.txt"
     split_art="mcs.${OWNER}.${SIGNAL}Split.${SIG_DSCONF}.${i}.art"
     split_nts="nts.${OWNER}.${SIGNAL}Split.${SIG_DSCONF}.${i}.root"
@@ -273,6 +274,8 @@ for (( i = 1; i <= NEXP; i++ )); do
     } > "${pe}/ntuple.fcl"
     ( cd "${pe}" && mu2e -c splitter.fcl > splitter.log 2>&1 ) || die "splitter failed; see ${pe}/splitter.log"
     [[ -f ${pe}/${split_art} ]] || die "splitter did not write ${pe}/${split_art}"
+    nsplit=$(awk '/^TrigReport Events total =/ { print $5 }' "${pe}/splitter.log")
+    [[ ${nsplit} == "${NSIG}" ]] || die "the ${nfiles} signal file(s) chosen gave ${nsplit:-no} events, ${NSIG} needed; see ${pe}/splitter.log"
     ok "split ${NSIG} events from ${nfiles} file(s) -> ${split_art}"
     ( cd "${pe}" && mu2e -c ntuple.fcl -s "${split_art}" > ntuple.log 2>&1 ) || die "ntuple job failed; see ${pe}/ntuple.log"
     [[ -f ${pe}/${split_nts} ]] || die "ntuple job did not write ${pe}/${split_nts}"
