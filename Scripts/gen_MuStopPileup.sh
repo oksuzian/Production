@@ -12,8 +12,8 @@ if [[ ${4} == "" ]]; then
 fi
 
 # create the input list
-dataset=sim.mu2e.TargetStopsCat.$1$2.art
-samweb list-file-locations --schema=root --defname="$dataset"  | cut -f1 > TargetStopsCat.txt
+dataset=sim.mu2e.MuminusStopsCat.$1$2.art
+samweb list-file-locations --schema=root --defname="$dataset"  | cut -f1 > MuminusStopsCat.txt
 # calucate the max skip from the dataset
 nfiles=`samCountFiles.sh $dataset`
 nevts=`samCountEvents.sh $dataset`
@@ -24,7 +24,7 @@ echo '#include "Production/JobConfig/pileup/MuStopPileup.fcl"' >> targetstopresa
 echo physics.filters.TargetStopResampler.mu2e.MaxEventsToSkip: ${nskip} >> targetstopresampler.fcl
 #
 generate_fcl --dsconf=$1$3 --dsowner=mu2e --run-number=1202 --description=TargetStopResampler --events-per-job=400000 --njobs=$4 \
-  --embed targetstopresampler.fcl --auxinput=1:physics.filters.TargetStopResampler.fileNames:TargetStopsCat.txt
+  --embed targetstopresampler.fcl --auxinput=1:physics.filters.TargetStopResampler.fileNames:MuminusStopsCat.txt
 for dirname in 000 001 002 003 004 005 006 007 008 009; do
  if test -d $dirname; then
   echo "found dir $dirname"
