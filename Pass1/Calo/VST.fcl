@@ -25,24 +25,15 @@ physics :
   producers :
    {
 
-      genFrags : {
-         module_type  : ProcessDTCAndCFOEvents
-         diagLevel    : 0
-         makeCaloFrag : 1
-         makeTrkFrag  : 0
-         makeCRVFrag  : 0
-      }
-
       CaloDigi : {
-         module_type : CaloDigisFromDataDecoders
-         caloTag : "genFrags"
-         dataType : 1
+         module_type : CaloDigisFromDTCEvents
+         dataType : 0
          diagLevel : 0
       }
 
    }
 
-   t1 : [ genFrags, CaloDigi ]
+   t1 : [ CaloDigi ]
    e1 : [ outfileReco ]
 
    trigger_paths  : [t1]
