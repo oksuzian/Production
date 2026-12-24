@@ -22,3 +22,4 @@ physics.producers.generate : {
 }
 physics.producers.FindMCPrimary.PrimaryProcess    : "mu2eFlatPhoton"
 physics.filters.GammaConversionFilter.processCode : "mu2eFlatPhoton"
+physics.filters.OuterGammaConversionFilter.processCode : "mu2eFlatPhoton"

@@ -37,6 +37,16 @@ physics.producers.compressGammas : {
 physics.TargetPath : [ TargetStopResampler, @sequence::Common.generateSequence, GenFilter, @sequence::Common.g4Sequence, GammaConversionFilter, GammasFinder, GammasFilter, compressGammas ]
 
 #------------------------------------------------------------------------
+# The finders below take any photon that converts in their material, also one radiated by the
+# conversion of the generated photon elsewhere. Require the generated photon itself to convert
+# in the region of the wires and the IPA, outside the target foils (outer radius 75 mm).
+physics.filters.OuterGammaConversionFilter : {
+    @table::Primary.filters.GammaConversionFilter
+    rMin : 75.
+    rMax : 800.
+}
+
+#------------------------------------------------------------------------
 # photon conversions within the stopping target wires
 
 physics.producers.WireGammasFinder : {
@@ -64,8 +74,7 @@ physics.producers.compressWireGammas : {
     particleInputs : [ "WireGammasFilter" ]
 }
 
-# No need for the GammaConversionFilter module since all conversions are on a given material
-physics.WirePath : [ TargetStopResampler, @sequence::Common.generateSequence, GenFilter, @sequence::Common.g4Sequence, WireGammasFinder, WireGammasFilter, compressWireGammas ]
+physics.WirePath : [ TargetStopResampler, @sequence::Common.generateSequence, GenFilter, @sequence::Common.g4Sequence, OuterGammaConversionFilter, WireGammasFinder, WireGammasFilter, compressWireGammas ]
 
 #------------------------------------------------------------------------
 # photon conversions within the IPA
@@ -95,8 +104,7 @@ physics.producers.compressIPAGammas : {
     particleInputs : [ "IPAGammasFilter" ]
 }
 
-# No need for the GammaConversionFilter module since all conversions are on a given material
-physics.IPAPath : [ TargetStopResampler, @sequence::Common.generateSequence, GenFilter, @sequence::Common.g4Sequence, IPAGammasFinder, IPAGammasFilter, compressIPAGammas ]
+physics.IPAPath : [ TargetStopResampler, @sequence::Common.generateSequence, GenFilter, @sequence::Common.g4Sequence, OuterGammaConversionFilter, IPAGammasFinder, IPAGammasFilter, compressIPAGammas ]
 
 #------------------------------------------------------------------------
 # Define the trigger paths
