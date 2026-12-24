@@ -245,7 +245,9 @@ Digitize: {
   GeneralMCProducts : [
     "keep mu2e::ProtonBunchIntensity*_*_*_*",
     "keep mu2e::ProtonBunchTimeMC_*_*_*",
-    @sequence::Primary.GeneralProducts
+    @sequence::Primary.GeneralProducts,
+    # its pointers go to the compressDetStepMCs SimParticles, which are not kept; compressDigiMCs has the valid copy
+    "drop mu2e::PrimaryParticle_FindMCPrimary_*_*"
   ]
 
   #
