@@ -265,12 +265,13 @@ fi
 
 
 # Override dts filters conditioned on primary
+minE=""
 if [ "${ENSEMBLE}" == 0 ]; then
   if [[ "${PRIMARY_DESC}" == *"DIOtail"* ]]; then
     filter="Production/JobConfig/mixing/filters/DIOtail.fcl"
-    # Extract the numeric suffix from name
-    [[ "${PRIMARY_DESC}" =~ [0-9]+$ ]]
-    minE="${BASH_REMATCH[0]}"
+    # The name ends in the lowest generated energy, e.g. DIOtail95 or DIOtail_75.
+    # Slices such as DIOtail60_80 keep the window of the filter file.
+    [[ "${PRIMARY_DESC}" =~ ^DIOtail_?([0-9]+)$ ]] && minE="${BASH_REMATCH[1]}"
   else
     filter="Production/JobConfig/mixing/filters/${PRIMARY_DESC}.fcl"
   fi
@@ -279,6 +280,10 @@ if [ "${ENSEMBLE}" == 0 ]; then
     echo "#include \"${filter}\"" >> mix.fcl
   else
     echo "No pileup filter for ${PRIMARY_DESC}"
+  fi
+  # remove the pileup DIOs from the lowest energy of the primary on
+  if [[ -n ${minE} ]]; then
+    echo "physics.producers.MuStopPileupFilter.selection.minimum_energy: ${minE}" >> mix.fcl
   fi
 fi
 
