@@ -22,6 +22,9 @@ outputs.LoopHelixOutput.outputCommands: [
       # there -- without this line the normalization dies at reco.
       "keep mu2e::StageNormalization_*_*_*",
       "keep mu2e::PrimaryParticle_*_*_*",
+      # of the copies of the PrimaryParticle, only the one of compressRecoMCs points to particles in this file
+      "drop mu2e::PrimaryParticle_FindMCPrimary_*_*",
+      "drop mu2e::PrimaryParticle_compressDigiMCs_*_*",
       "keep mu2e::StatusG4_*_*_*",
       "keep mu2e::ProtonBunchIntensity_*_*_*",
       "keep mu2e::ProtonBunchTimeMC_*_*_*",
