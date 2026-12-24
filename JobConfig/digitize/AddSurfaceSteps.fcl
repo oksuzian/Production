@@ -1,5 +1,7 @@
 #
 # This script is a patch to create SurfaceSteps in primary dts files created without them
+# The geometry must be the one that the input was simulated with. For the extracted detector, add
+# services.GeometryService.inputFile: "Offline/Mu2eG4/geom/geom_common_extracted.txt"
 #
 #include "Offline/fcl/standardServices.fcl"
 #include "Offline/CommonMC/fcl/prolog.fcl"
