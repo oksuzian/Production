@@ -18,6 +18,8 @@ ENDMOM=""                # for flat spectrum (default 110) and DIOtail
 OWNER="mu2e"
 RUN=1202
 SET_FNAMES=True
+FCL=""                   # job file to include (default: from the desc)
+SIMJOB_SETUP=""          # setup script (default: the SimJob Musing of the dsconf)
 
 # New JSON option variables (defaults)
 JSON_FILE=""
