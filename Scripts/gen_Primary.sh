@@ -113,6 +113,10 @@ while getopts ":-:" options; do
         cat)
           CAT=${!OPTIND} OPTIND=$(( $OPTIND + 1 ))
           ;;
+        *)
+          echo "Unknown option ${OPTARG}"
+          exit_abnormal
+          ;;
       esac;;
     :)                                    # If expected argument omitted:
       echo "Error: -${OPTARG} requires an argument."
