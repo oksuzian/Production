@@ -4,4 +4,4 @@
 #include "Production/JobConfig/recoMC/NoField.fcl"
 #include "Production/JobConfig/common/epilog_Extracted.fcl"
 physics.producers.KKLine.ModuleSettings.SampleSurfaces : [ @sequence::physics.producers.KKLine.ModuleSettings.SampleSurfaces, "TCRV" ] #temporary until extrapolation is working
-#include "Offline/CRVReco/fcl/epilog_extracted.fcl"
+#include "Offline/CRVReco/fcl/epilog_extracted_v03.fcl"

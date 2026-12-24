@@ -45,4 +45,4 @@ outputs: {
 
 physics.trigger_paths : [ RegrowPath ]
 physics.end_paths : [ OutputPath ]
-services.TimeTracker.printSummary: true
+#include "Production/JobConfig/common/epilog.fcl"
