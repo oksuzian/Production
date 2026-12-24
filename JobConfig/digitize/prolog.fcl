@@ -74,31 +74,31 @@ Digitize: {
 # Trigger MC matching instances for each helix algorithm
     TrigAprDeKSFMC : {
       @table::CommonMC.TTSelectRecoMC
-      ComboHitCollection : "TrigFlagPH"
+      ComboHitCollection : "TrigMakeSH"
       KalSeedCollections  : [ "TrigAprKSF" ]
       TimeClusterCollections : [ ]
     }
     TrigAprUeKSFMC : {
       @table::CommonMC.TTSelectRecoMC
-      ComboHitCollection : "TrigFlagPH"
+      ComboHitCollection : "TrigMakeSH"
       KalSeedCollections  : [ "TrigAprUeKSF" ]
       TimeClusterCollections : [ ]
     }
     TrigTprDeKSFMC : {
       @table::CommonMC.TTSelectRecoMC
-      ComboHitCollection : "TrigFlagPH"
+      ComboHitCollection : "TrigMakeSH"
       KalSeedCollections  : [ "TrigKSFDe" ]
       TimeClusterCollections : [ ]
     }
     TrigMprDeKSFMC : {
       @table::CommonMC.TTSelectRecoMC
-      ComboHitCollection : "TrigFlagPH"
+      ComboHitCollection : "TrigMakeSH"
       KalSeedCollections  : [ "TrigMprKSFDe" ]
       TimeClusterCollections : [ ]
     }
     TrigCprDeKSFMC : {
       @table::CommonMC.TTSelectRecoMC
-      ComboHitCollection : "TrigFlagPH"
+      ComboHitCollection : "TrigMakeSH"
       KalSeedCollections  : [ "TrigCalSeedFitDe" ]
       TimeClusterCollections : [ ]
     }
