@@ -2,5 +2,8 @@
 # MC version of regrowKL
 #
 #include "Production/JobConfig/reco/regrowKL.fcl"
-Reconstruction.producers.RegrowKL.KalSeedMCAssns : "SelectReco"
-outputs.RegrowOutout.fileName: "mcs.owner.RegrowKL.version.sequencer.art"
+physics.producers.RegrowKL.KalSeedMCAssns : "SelectReco"
+outputs.RegrowOutput.fileName: "mcs.owner.RegrowKL.version.sequencer.art"
+# compressRecoMCs has the valid copy of the PrimaryParticle; the other two point to collections that are not kept
+outputs.RegrowOutput.outputCommands : [ @sequence::outputs.RegrowOutput.outputCommands, @sequence::Digitize.GeneralMCProducts,
+  "drop mu2e::PrimaryParticle_FindMCPrimary_*_*", "drop mu2e::PrimaryParticle_compressDigiMCs_*_*" ]
