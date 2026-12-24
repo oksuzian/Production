@@ -142,8 +142,9 @@ filter differs from the MDS's, `signal` stops: name the sample with
 `--signalmcs`, or pass `--allow-mismatch`. It warns when the DB version or digi
 mode differs, and when the sample is not trigger-filtered.
 
-The number of signal events per pseudo-experiment is a Poisson draw for the
-on-spill livetime used (`lib/yields.py signal`), times `--recoeff`.
+The number of signal events per pseudo-experiment is a Poisson draw. Its mean is
+the number produced in the on-spill livetime used, times `--recoeff`
+(`lib/yields.py signal`).
 
 ## Checking a mixed sample
 
@@ -249,7 +250,8 @@ Things that behave differently on purpose:
   name, and `--jobdefs` chooses the jobdefs file.
 - The value in the digi stage's `input_data` is `--digi-merge`, default 100.
   `Stage3 --append` never read the config, so 100 is what it always used.
-- The signal yield is still a Poisson draw scaled by `--recoeff`, as in Stage 5.
+- `--recoeff` scales the mean of the Poisson draw of the signal yield; Stage 5
+  scaled the drawn number, which made its spread too small.
 - `mix` does no blinding (Stage 6 was `Stage6_blind_and_mix.sh`); it shuffles
   and hadds, `--files-per-merge` files at a time (default 2).
 

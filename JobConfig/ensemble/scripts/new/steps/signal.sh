@@ -234,11 +234,10 @@ for (( i = 1; i <= NEXP; i++ )); do
   pe="${OUT}/pe_${i}"; mkdir -p "${pe}"
   pe_seed=""; [[ -n ${SEED} ]] && pe_seed=$(( SEED + i ))
   log "  [${i}/${NEXP}]"
-  NSIG_RAW=$(python3 "${NEW_DIR}/lib/yields.py" signal --livetime "${ONSPILL}" --BB "${BB}" --rue "${RATE}" \
-    ${pe_seed:+--seed "${pe_seed}"} | sed -n 's/^nsig="\(.*\)"$/\1/p')
-  [[ ${NSIG_RAW} =~ ^[0-9]+$ ]] || die "signal yield calculation failed"
-  NSIG=$(awk -v n="${NSIG_RAW}" -v e="${RECOEFF}" 'BEGIN { printf "%.0f", n * e }')
-  ok "signal events: ${NSIG_RAW} -> ${NSIG} after reco efficiency ${RECOEFF}"
+  NSIG=$(python3 "${NEW_DIR}/lib/yields.py" signal --livetime "${ONSPILL}" --BB "${BB}" --rue "${RATE}" \
+    --recoeff "${RECOEFF}" ${pe_seed:+--seed "${pe_seed}"} | sed -n 's/^nsig="\(.*\)"$/\1/p')
+  [[ ${NSIG} =~ ^[0-9]+$ ]] || die "signal yield calculation failed"
+  ok "signal events: ${NSIG}, drawn with efficiency ${RECOEFF}"
   echo "nsig_${i}=\"${NSIG}\"" >> "${OUT}/signal.env.tmp"
 
   : > "${pe}/mixed_files.txt"

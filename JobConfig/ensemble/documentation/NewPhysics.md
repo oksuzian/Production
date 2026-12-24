@@ -24,7 +24,7 @@ mds.sh signal --tag MDS4b --signal CeMLeadingLog --rate 1e-13 --nexp 1 --seed 1 
 | `--rate` | `1e-13` | $R_{\mu e}$. |
 | `--nexp` | `1` | Number of pseudo-experiments. |
 | `--livetime` | all | Use only this many seconds of the known-physics livetime (rounded to whole ntuple files). |
-| `--recoeff` | `0.4009075` | Signal reconstruction efficiency correction applied to the drawn yield. |
+| `--recoeff` | `0.4009075` | Signal reconstruction efficiency, applied to the mean of the drawn yield. |
 | `--merge` | `1` | mcs files per known-physics ntuple file (the ntuple stage's merge). |
 | `--seed` | none | Makes the signal yields and every file choice reproducible; pseudo-experiment $i$ uses seed + $i$. |
 | `--label` | `<signal>_<rate>` | Output directory `signal/<label>/`. Different labels can live side by side. |
@@ -64,7 +64,7 @@ The generated events and file count of the signal dataset (from SAM, or `--signa
 
 For each pseudo-experiment $i$:
 
-1.  **Signal yield:** `lib/yields.py signal` draws $N$ from a Poisson distribution with the mean for the on-spill livetime and $R_{\mu e}$ (`ce_normalization` in [Normalizations](Normalizations.md)); the number of signal events is $N \times$ `--recoeff`, rounded. It is recorded as `nsig_<i>` in `signal.env`.
+1.  **Signal yield:** `lib/yields.py signal` draws the number of signal events from a Poisson distribution. Its mean is the number of signal events produced in the on-spill livetime at $R_{\mu e}$ (`ce_normalization` in [Normalizations](Normalizations.md)) $\times$ `--recoeff`. It is recorded as `nsig_<i>` in `signal.env`.
 2.  **Split:** enough signal files to hold them are chosen at random, and `mu2e -c splitter.fcl` (including `Production/JobConfig/ensemble/fcl/split.fcl`, with `source.maxEvents` set to the yield) writes `mcs.<owner>.<signal>Split.<dsconf>.<i>.art`.
 3.  **Ntuple:** `mu2e -c ntuple.fcl` (including `EventNtuple/fcl/from_mcs-mockdata.fcl`) writes `nts.<owner>.<signal>Split.<dsconf>.<i>.root`.
 4.  **Mixed list:** the signal ntuple and $N_{\text{known}}$ randomly chosen known-physics ntuples are shuffled into `pe_<i>/mixed_files.txt`.

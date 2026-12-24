@@ -5,7 +5,7 @@ mds.sh merges into the tag's manifest.
 
   yields.py background --livetime 5.72e6 --BB 1BB --dioemin 95 --ipaemin 70 \
                        --rpcemin 50 --tmin 350 [--rmcn0emin 80] [--rmcn1emin 80]
-  yields.py signal --livetime <on-spill s> --BB 1BB --rue 1e-13 [--seed N]
+  yields.py signal --livetime <on-spill s> --BB 1BB --rue 1e-13 --recoeff 0.41 [--seed N]
 
 The functions and argument conventions are the same as calculateEvents.py, so
 the numbers match what Stage1_initiate_ensemble.sh produced. Any failure exits
@@ -66,7 +66,9 @@ def signal(args):
         nm.set_verbose(False)
         if args.seed is not None:
             nm.np.random.seed(int(args.seed))
-        n = nm.ce_normalization(float(args.livetime), float(args.rue), str(args.BB))
+        # the efficiency belongs in the Poisson mean: scaling the drawn number instead
+        # would make its spread too small by sqrt(recoeff)
+        n = nm.ce_normalization(float(args.livetime), float(args.rue) * float(args.recoeff), str(args.BB))
     emit([("nsig", int(n))])
 
 
@@ -86,6 +88,7 @@ if __name__ == "__main__":
     s.add_argument("--livetime", required=True, help="on-spill time [s]")
     s.add_argument("--BB", required=True)
     s.add_argument("--rue", required=True)
+    s.add_argument("--recoeff", required=True, help="fraction of the produced signal events in the signal sample")
     s.add_argument("--seed", default=None)
     a = p.parse_args()
     background(a) if a.mode == "background" else signal(a)
