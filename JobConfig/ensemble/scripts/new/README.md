@@ -119,7 +119,7 @@ MDS4a/
   livetime.txt                  livetime actually built (ensemble_livetime.py)
   signal/<label>/               one signal set (default label <--signal>_<--rate>)
     signal.env                  signal dataset, livetime, recoeff, seed, nsig_<i>
-    signal_all.txt  known_all.txt
+    signal_all.txt  signal_shuffled.txt  known_all.txt
     pe_<i>/
       signal_files.txt  splitter.fcl  ntuple.fcl  splitter.log  ntuple.log
       mcs.<owner>.<signal>Split.<dsconf>.<i>.art     the split signal events
@@ -237,7 +237,10 @@ Fixes:
   [Choosing the signal sample](#choosing-the-signal-sample)); Stage 5 took the
   dataset name as given.
 - `--seed` makes the signal yield and every file shuffle reproducible
-  (pseudo-experiment i uses seed + i).
+  (pseudo-experiment i uses seed + i; the signal file list, shuffled once, uses
+  the seed itself).
+- Each pseudo-experiment gets its own signal events. `signal` stops if the signal
+  sample has too few for `--nexp`; Stage 5 could give two the same events.
 - `init` takes `--livetime` only with `--cosmics`, so the number belongs to
   the files used; `--compute-livetime` sums the chosen files' livetime with the
   same resampler-bug correction as `make_template_fcl.py`. `beam_pot` is now

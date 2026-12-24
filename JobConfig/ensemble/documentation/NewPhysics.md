@@ -26,7 +26,7 @@ mds.sh signal --tag MDS4b --signal CeMLeadingLog --rate 1e-13 --nexp 1 --seed 1 
 | `--livetime` | all | Use only this many seconds of the known-physics livetime (rounded to whole ntuple files). |
 | `--recoeff` | stored / generated events of `--signalmcs`, from SAM | Signal efficiency: the fraction of the produced signal events that the sample stores. Applied to the mean of the drawn yield. |
 | `--merge` | `1` | mcs files per known-physics ntuple file (the ntuple stage's merge). |
-| `--seed` | none | Makes the signal yields and every file choice reproducible; pseudo-experiment $i$ uses seed + $i$. |
+| `--seed` | none | Makes the signal yields and every file choice reproducible. Pseudo-experiment $i$ uses seed + $i$ for its yield and known physics; the signal file list is shuffled once, with the seed itself. |
 | `--label` | `<signal>_<rate>` | Output directory `signal/<label>/`. Different labels can live side by side. |
 | `--mdsfiles` | manifest `ds_nts` | Known-physics ntuple dataset. |
 | `--dts-nfiles` | from SAM | Files in the MDS dts dataset, which sets the livetime per ntuple file. |
@@ -58,14 +58,14 @@ The efficiency is the stored events divided by the generated events of this data
 
 #### **[3/4] File lists**
 
-`signal_all.txt` and `known_all.txt` list every file of the two datasets.
+`signal_all.txt` and `known_all.txt` list every file of the two datasets. `signal_shuffled.txt` is the signal list in random order.
 
 #### **[4/4] Pseudo-experiments**
 
 For each pseudo-experiment $i$:
 
 1.  **Signal yield:** `lib/yields.py signal` draws the number of signal events from a Poisson distribution. Its mean is the number of signal events produced in the on-spill livetime at $R_{\mu e}$ (`ce_normalization` in [Normalizations](Normalizations.md)) $\times$ `--recoeff`. It is recorded as `nsig_<i>` in `signal.env`.
-2.  **Split:** enough signal files to hold them (at least half a file more than the average file size asks for) are chosen at random, and `mu2e -c splitter.fcl` (including `Production/JobConfig/ensemble/fcl/split.fcl`, with `source.maxEvents` set to the yield) writes `mcs.<owner>.<signal>Split.<dsconf>.<i>.art`.
+2.  **Split:** enough signal files to hold them (at least half a file more than the average file size asks for) are taken from the top of `signal_shuffled.txt`. The events of the pseudo-experiments before this one are skipped (`source.skipEvents`), and `mu2e -c splitter.fcl` (including `Production/JobConfig/ensemble/fcl/split.fcl`, with `source.maxEvents` set to the yield) writes `mcs.<owner>.<signal>Split.<dsconf>.<i>.art`.
 3.  **Ntuple:** `mu2e -c ntuple.fcl` (including `EventNtuple/fcl/from_mcs-mockdata.fcl`) writes `nts.<owner>.<signal>Split.<dsconf>.<i>.root`.
 4.  **Mixed list:** the signal ntuple and $N_{\text{known}}$ randomly chosen known-physics ntuples are shuffled into `pe_<i>/mixed_files.txt`.
 
@@ -77,7 +77,7 @@ Both `mu2e` jobs are checked for their exit status and output file, and the spli
 signal/<label>/
   signal.env          signal dataset, Rmue, livetime_combined, onspill_combined, recoeff,
                       known_files_per_pe, seed, nsig_<i>
-  signal_all.txt  known_all.txt
+  signal_all.txt  signal_shuffled.txt  known_all.txt
   pe_<i>/
     signal_files.txt  splitter.fcl  ntuple.fcl  splitter.log  ntuple.log
     mcs.<owner>.<signal>Split.<dsconf>.<i>.art
@@ -136,6 +136,7 @@ Run the selection on the files in `pe_<i>/mixed_files.txt` rather than the merge
 
 ## **4. Known limitations**
 
+- **Pseudo-experiments share the known physics.** Each has its own signal events, so `signal` stops before it runs any job when the signal sample has too few events for `--nexp`. The known-physics ntuples are drawn again from the same MDS for each pseudo-experiment, so these overlap, and fully so when the whole livetime is used. Signal sets made by separate runs of `signal` can also share signal events.
 - **EventNtuple version of the signal ntuple.** `signal` makes the signal ntuple with whatever EventNtuple is set up, not the manifest's `anaversion`. If it differs from the MDS ntuples', `hadd` takes the first file's tree layout: branches only the signal has are dropped, and classes that changed without a version bump (e.g. `SimInfo`, `MCStepInfo` between EventNtuple v6.15 and v6.16) leave `trkmcsim` and `trkmcvd` unreadable by uproot in every merged file. The reconstructed quantities (`trk`, `trksegs`, `trkqual`, `trkpid`, `crvcoincs`) are unaffected.
 - **Signal events are not blinded.** The signal ntuple keeps its own run, subrun and event numbers (for MDS4b, all in subrun 416, which no known-physics event uses) and its own DB version.
 - **Livetime without `validate`.** With `--use-requested-livetime` and no `true_beam_livetime`, the livetime is overstated by 1/built fraction (2.7% for MDS4b) and the signal yield is too high by the same amount.

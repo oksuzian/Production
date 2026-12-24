@@ -243,21 +243,36 @@ log ""
 
 # ---------------------------------------------------------------- pseudo-experiments
 log "🎲 [4/4] Pseudo-experiments..."
+# The pseudo-experiments take their signal events one after the other from one shuffled
+# list of files, so that no two of them hold the same event.
+n_signal_avail=$(wc -l < "${OUT}/signal_all.txt")
+seeded_shuf "${SEED:+${SEED}-signal}" "${OUT}/signal_all.txt" > "${OUT}/signal_shuffled.txt"
+NSIGS=(); SKIP=(); n_signal_used=0
 for (( i = 1; i <= NEXP; i++ )); do
-  pe="${OUT}/pe_${i}"; mkdir -p "${pe}"
   pe_seed=""; [[ -n ${SEED} ]] && pe_seed=$(( SEED + i ))
-  log "  [${i}/${NEXP}]"
   NSIG=$(python3 "${NEW_DIR}/lib/yields.py" signal --livetime "${ONSPILL}" --BB "${BB}" --rue "${RATE}" \
     --recoeff "${RECOEFF}" ${pe_seed:+--seed "${pe_seed}"} | sed -n 's/^nsig="\(.*\)"$/\1/p')
   [[ ${NSIG} =~ ^[0-9]+$ ]] || die "signal yield calculation failed"
-  ok "signal events: ${NSIG}, drawn with efficiency ${RECOEFF}"
+  NSIGS[i]=${NSIG}; SKIP[i]=${n_signal_used}
+  n_signal_used=$(( n_signal_used + NSIG ))
   echo "nsig_${i}=\"${NSIG}\"" >> "${OUT}/signal.env.tmp"
+done
+n_signal_stored=$(awk -v e="${STORED_PER_FILE}" -v a="${n_signal_avail}" 'BEGIN { printf "%.0f", e * a }')
+(( n_signal_used <= n_signal_stored )) || die "${NEXP} pseudo-experiment(s) need ${n_signal_used} signal events; ${SIGNALMCS} has ${n_signal_stored}. Lower --nexp or use a larger sample"
+
+for (( i = 1; i <= NEXP; i++ )); do
+  pe="${OUT}/pe_${i}"; mkdir -p "${pe}"
+  pe_seed=""; [[ -n ${SEED} ]] && pe_seed=$(( SEED + i ))
+  NSIG=${NSIGS[i]}
+  log "  [${i}/${NEXP}]"
+  ok "signal events: ${NSIG}, drawn with efficiency ${RECOEFF}"
 
   : > "${pe}/mixed_files.txt"
   if (( NSIG > 0 )); then
     # at least half a file more than the average file size asks for: files differ in size
-    nfiles=$(awk -v s="${NSIG}" -v e="${STORED_PER_FILE}" 'BEGIN { print int(s / e + 0.5) + 1 }')
-    seeded_shuf "${pe_seed:+${pe_seed}-signal}" -n "${nfiles}" "${OUT}/signal_all.txt" > "${pe}/signal_files.txt"
+    nfiles=$(awk -v s="$(( SKIP[i] + NSIG ))" -v e="${STORED_PER_FILE}" -v a="${n_signal_avail}" \
+      'BEGIN { n = int(s / e + 0.5) + 1; print (n < a) ? n : a }')
+    head -n "${nfiles}" "${OUT}/signal_shuffled.txt" > "${pe}/signal_files.txt"
     split_art="mcs.${OWNER}.${SIGNAL}Split.${SIG_DSCONF}.${i}.art"
     split_nts="nts.${OWNER}.${SIGNAL}Split.${SIG_DSCONF}.${i}.root"
     {
@@ -265,6 +280,7 @@ for (( i = 1; i <= NEXP; i++ )); do
       echo "source.fileNames: ["
       awk '{ printf "%s\"%s\"", (NR > 1 ? ",\n  " : "  "), $0 } END { print "" }' "${pe}/signal_files.txt"
       echo "]"
+      echo "source.skipEvents: ${SKIP[i]}"
       echo "source.maxEvents: ${NSIG}"
       echo "outputs.out.fileName: \"${split_art}\""
     } > "${pe}/splitter.fcl"
@@ -275,7 +291,7 @@ for (( i = 1; i <= NEXP; i++ )); do
     ( cd "${pe}" && mu2e -c splitter.fcl > splitter.log 2>&1 ) || die "splitter failed; see ${pe}/splitter.log"
     [[ -f ${pe}/${split_art} ]] || die "splitter did not write ${pe}/${split_art}"
     nsplit=$(awk '/^TrigReport Events total =/ { print $5 }' "${pe}/splitter.log")
-    [[ ${nsplit} == "${NSIG}" ]] || die "the ${nfiles} signal file(s) chosen gave ${nsplit:-no} events, ${NSIG} needed; see ${pe}/splitter.log"
+    [[ ${nsplit} == "${NSIG}" ]] || die "the ${nfiles} signal file(s) chosen gave ${nsplit:-no} events after the first ${SKIP[i]}, ${NSIG} needed; see ${pe}/splitter.log"
     ok "split ${NSIG} events from ${nfiles} file(s) -> ${split_art}"
     ( cd "${pe}" && mu2e -c ntuple.fcl -s "${split_art}" > ntuple.log 2>&1 ) || die "ntuple job failed; see ${pe}/ntuple.log"
     [[ -f ${pe}/${split_nts} ]] || die "ntuple job did not write ${pe}/${split_nts}"

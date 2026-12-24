@@ -35,7 +35,7 @@ MDS4b is `MDC2025ax`, and the signal used with it is the `MDC2025ba` sample, so 
 * `--signal`: the signal process; `signal` finds a compatible `mcs` dataset in SAM and prints which one it used (or pass `--signalmcs`)
 * `--rate`: $R_{\mu e}$
 * `--recoeff` (not needed here): the signal efficiency. By default it is the stored events divided by the generated events of the signal dataset, 0.414 for this one
-* `--nexp`: how many pseudo-experiments (independent random samplings) to make
+* `--nexp`: how many pseudo-experiments to make. Each gets its own signal events; the known physics is drawn from the same MDS files each time, so it is shared between them
 * `--seed`: makes the yields and file choices reproducible
 * `--livetime`: seconds of known-physics livetime to use; it is rounded to whole ntuple files and capped at what is available
 
