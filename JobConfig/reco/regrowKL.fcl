@@ -28,8 +28,13 @@ physics : {
         @table::Mu2eKinKal.REGROW
         BFieldCorrection : false
       }
-      KKFitSettings : @local::Mu2eKinKal.KLDriftFit.KKFitSettings
-      ExtrapolationSettings : @local::Mu2eKinKal.LHDRIFTXTRAP
+      KKFitSettings : {
+        @table::Mu2eKinKal.KLDriftFit.KKFitSettings
+        # sample the same tracker surfaces as KKLine, which takes these from its ModuleSettings
+        SampleSurfaces : @local::Mu2eKinKal.KINEMATICLINE.SampleSurfaces
+        SampleInBounds : @local::Mu2eKinKal.KINEMATICLINE.SampleInBounds
+      }
+      ExtrapolationSettings : @local::Mu2eKinKal.KLXTRAP
       debug : 0
     }
   }
@@ -46,6 +51,8 @@ outputs: {
 physics.trigger_paths : [ RegrowPath ]
 physics.end_paths : [ OutputPath ]
 services.TimeTracker.printSummary: true
-# KKLine fits are made without field (NoField.fcl). For tracks from Extracted.fcl set its geometry too:
+# KKLine fits are made without field (NoField.fcl). For tracks from Extracted.fcl add its geometry and its
+# passive-material crossings (CRV strongbacks):
 # services.GeometryService.inputFile: "Offline/Mu2eG4/geom/geom_common_extracted.txt"
+# physics.producers.RegrowKL.KKFitSettings.SaveMaterialXings : true
 services.GeometryService.bFieldFile: "Offline/Mu2eG4/geom/bfgeom_no_field.txt"
