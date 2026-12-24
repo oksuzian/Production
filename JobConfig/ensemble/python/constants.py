@@ -1,4 +1,4 @@
-#! /usr/bin/env
+#!/usr/bin/env python3
 """
 Physical constants and interaction rates used in Mu2e simulations.
 References for these values can be found in the referenced documentation.
