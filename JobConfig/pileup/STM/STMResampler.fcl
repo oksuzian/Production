@@ -122,7 +122,7 @@ physics.producers.g4run.inputs: {
   primaryType: "StepPoints"
   primaryTag: "shiftStepsHPGe:"
   inputMCTrajectories: ""
-  simStageOverride: 3 # 2
+  simStageOverride: 2 # number of earlier Geant4 stages in the input: 2 for BeamToVD.fcl files, 3 for BeamToVD1809.fcl files
   inputPhysVolumeMultiInfo: "stmResampler"
   updateEventLevelVolumeInfos: {
     input: "stmResampler:eventlevel"
