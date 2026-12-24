@@ -16,13 +16,15 @@ if [ -f tmp.fcl ]; then
   rm -f tmp.fcl
 fi
 echo '#include "Offline/STMMC/fcl/Concatenate.fcl"' >> tmp.fcl
+# Each sample gets its own name in the job files and in the output files
 tmp=0
 
 nEleFiles=`wc -l $2 | cut -d ' ' -f1`
 nEleJobs=$((1+nEleFiles/$3))
 outputJobs=0
 echo "EleBeamCat: generating $nEleJobs jobs each with $3 input files from $nEleFiles input files"
-generate_fcl --dsconf=$1 --dsowner=plesniak --description=STMConcat --inputs=$2 --merge-factor=$3 --embed tmp.fcl
+echo 'outputs.compressedOutput.fileName: "dts.owner.STMCatEle.version.sequencer.art"' >> tmp.fcl
+generate_fcl --dsconf=$1 --dsowner=plesniak --description=STMCatEle --inputs=$2 --merge-factor=$3 --embed tmp.fcl
 for dirname in 000 001 002 003 004 005 006 007 008 009; do
  if test -d $dirname; then
   rm -rf STMCatEle_$dirname
@@ -37,7 +39,8 @@ nMuFiles=`wc -l $4 | cut -d ' ' -f1`
 nMuJobs=$((1+nMuFiles/$5))
 outputJobs=0
 echo "MuBeamCat: generating $nMuJobs jobs each with $5 input files from $nMuFiles input files"
-generate_fcl --dsconf=$1 --dsowner=plesniak --description=STMConcat --inputs=$4 --merge-factor=$5 --embed tmp.fcl
+echo 'outputs.compressedOutput.fileName: "dts.owner.STMCatMu.version.sequencer.art"' >> tmp.fcl
+generate_fcl --dsconf=$1 --dsowner=plesniak --description=STMCatMu --inputs=$4 --merge-factor=$5 --embed tmp.fcl
 for dirname in 000 001 002 003 004 005 006 007 008 009; do
  if test -d $dirname; then
   rm -rf STMCatMu_$dirname
@@ -52,7 +55,8 @@ nTSFiles=`wc -l $6 | cut -d ' ' -f1`
 nTSJobs=$((1+nEleFiles/$7))
 outputJobs=0
 echo "TargetStopsCat: generating $nTSJobs jobs each with $7 input files from $nTSFiles input files"
-generate_fcl --dsconf=$1 --dsowner=plesniak --description=STMConcat --inputs=$6 --merge-factor=$7 --embed tmp.fcl
+echo 'outputs.compressedOutput.fileName: "dts.owner.STMCatTS.version.sequencer.art"' >> tmp.fcl
+generate_fcl --dsconf=$1 --dsowner=plesniak --description=STMCatTS --inputs=$6 --merge-factor=$7 --embed tmp.fcl
 for dirname in 000 001 002 003 004 005 006 007 008 009; do
  if test -d $dirname; then
   rm -rf STMCatTS_$dirname
