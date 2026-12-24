@@ -71,7 +71,7 @@ if __name__ == '__main__':
     parser.add_argument("--rmcn1emin", help="min energy cut rmc 1N")
     parser.add_argument("--prc", help="process")
     parser.add_argument("--printpot", help="print pot", default="no")
-    parser.add_argument("--tmin", help="tmin", default=0)
+    parser.add_argument("--tmin", help="min pion stop time [ns], only 350 is known", default=350)
     parser.add_argument("--internal", help="internal", default=1)
     parser.add_argument("--nsig", help="internal")
     parser.add_argument("--verbose", help="enable verbose debug output", default="false")

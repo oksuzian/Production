@@ -17,6 +17,9 @@ IPA_DECAYS_PER_STOPPED_MUON  = 0.92990
 # --- Pion Interactions ---
 # Fraction of stopped pions that result in a Radiative Pion Capture (RPC)
 RPC_PER_STOPPED_PION = 0.0215 # Source: Reference uploaded on DocDB-469
+# Pion stop time cut [ns] of the simulated RPC samples (RPCInfo.minPionStopTime in
+# JobConfig/primary/prolog.fcl) and of their weights in the SimEfficiencies2 table
+RPC_TMIN = 350.
 # --- Internal Conversion Ratios ---
 # Ratio of internal conversion events per RMC event (assuming RPC value is applicable)
 INTERNAL_PER_RMC = 0.00690

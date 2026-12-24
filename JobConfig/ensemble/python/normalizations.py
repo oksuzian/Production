@@ -17,6 +17,7 @@ from constants import (
     DIO_PER_STOPPED_MUON,
     IPA_DECAYS_PER_STOPPED_MUON,
     RPC_PER_STOPPED_PION,
+    RPC_TMIN,
     INTERNAL_PER_RMC,
     INTERNAL_RPC_PER_RPC,
     ONEBB_DF,
@@ -476,7 +477,7 @@ def rpc_normalization(on_spill_time, t_min, internal, e_min, run_mode='1BB'):
 
     Args:
         on_spill_time (float): Time the beam was on spill (seconds).
-        t_min (float): Minimum time threshold (seconds) (Note: not used in current logic).
+        t_min (float): Minimum pion stop time (ns). Must be RPC_TMIN, the cut the simulated samples have.
         internal (int/bool): Flag (1 or 0) to include internal conversion scaling.
         e_min (float): Minimum energy threshold for spectrum cut (MeV).
         run_mode (str): The operational mode ('1BB' or '2BB'). Defaults to '1BB'.
@@ -484,6 +485,9 @@ def rpc_normalization(on_spill_time, t_min, internal, e_min, run_mode='1BB'):
     Returns:
         float: The expected number of RPC physics events passing the cuts.
     """
+    if float(t_min) != RPC_TMIN:
+        raise ValueError(f"RPC yield asked for t_min = {t_min} ns, but it is only known for {RPC_TMIN} ns")
+
     # 1. Calculate total Protons on Target (POT)
     total_pot = get_pot(on_spill_time, run_mode)
 

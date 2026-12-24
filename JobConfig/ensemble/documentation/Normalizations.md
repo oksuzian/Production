@@ -98,6 +98,7 @@ $$
 
 Calculates expected **Radiative Pion Capture (RPC)** events, potentially including **Internal Conversion** (if `internal=1`).
 
+* **Time Cut:** `t_min` must be `RPC_TMIN` (350 ns), the pion stop time cut of the simulated samples and their weights. Any other value is an error.
 * **Process:** Loads the RPC gamma energy spectrum (`rpcspectrum.tbl`).
 * **Simulation Correction:** Applies complex correction factors derived from simulation globals: 
 

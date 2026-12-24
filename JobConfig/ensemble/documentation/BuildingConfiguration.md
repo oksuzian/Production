@@ -32,7 +32,7 @@ Set up muse and mu2einit first, so that `samweb`, `mu2eDatasetFileList` and `pyt
 | `--release` | `MDC2025` | Release prefix of every dataset name. |
 | `--type` | `physics` | `physics` (DIO $E_{\text{min}}$ 95 MeV) or `trigger` (75 MeV). |
 | `--BB` | `1BB` | Beam mode, `1BB` or `2BB`; sets the duty factor (0.323 or 0.246) and POT. |
-| `--tmin` | `350` | RPC time cut [ns]. |
+| `--tmin` | `350` | RPC time cut [ns]. Only 350, the cut the simulated samples have, is accepted. |
 | `--njobs` | all cosmic files | Number of cosmic files, i.e. ensemble jobs. If fewer than all, `--livetime` must be the livetime of those files. |
 | `--cosmics` | latest `dts.mu2e.CosmicSignal` | Cosmics dataset version, e.g. `MDC2025ac`. |
 | `--stops` | `MDC2025ac` | Muon-stops version. |
