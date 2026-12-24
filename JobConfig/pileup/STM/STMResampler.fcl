@@ -84,6 +84,10 @@ physics: {
     @table::Common.filters
     @table::Pileup.filters
     @table::STMPileup.filters # Contains stmResampler
+    filterSTMDetSteps : { # Keep only events with a hit in the STM detectors
+      module_type : STMResamplingFilter
+      StepPointMCsTag : "compressSTMDet:STMDet"
+    }
   }
   analyzers : {
     @table::Common.analyzers
@@ -94,8 +98,8 @@ physics: {
       virtualDetectorIDs : @local::VirtualDetectorCounter.virtualDetectorIDs
     }
   }
-  HPGePath : [@sequence::STMPileup.stmResamplerSequence, shiftStepsHPGe, @sequence::Common.g4Sequence, compressSTMDet ]
-  LaBrPath : [@sequence::STMPileup.stmResamplerSequence, shiftStepsLaBr, @sequence::Common.g4Sequence, compressSTMDet ]
+  HPGePath : [@sequence::STMPileup.stmResamplerSequence, shiftStepsHPGe, @sequence::Common.g4Sequence, compressSTMDet, filterSTMDetSteps ]
+  LaBrPath : [@sequence::STMPileup.stmResamplerSequence, shiftStepsLaBr, @sequence::Common.g4Sequence, compressSTMDet, filterSTMDetSteps ]
   trigger_paths: [HPGePath]
   outPathCompressed : [genCountLogger, countVirtualDetectorHits, CompressedOutput]
   end_paths: [outPathCompressed]
@@ -104,6 +108,7 @@ physics: {
 outputs: {
   CompressedOutput : {
     module_type: RootOutput
+    SelectEvents : [HPGePath]
     outputCommands : [
       "drop *_*_*_*",
       "keep mu2e::GenEventCount_*_*_*",
