@@ -293,8 +293,10 @@ echo services.DbService.version: ${DBVERSION} >> mix.fcl
 echo services.DbService.verbose : 2 >> mix.fcl
 echo "services.GeometryService.bFieldFile : \"${FIELD}\"" >> mix.fcl
 # overwrite the outputs
+# releases up to MDC2020bh and MDC2025af write two files, later ones write one; a name for a module that the release does not have is ignored
 echo outputs.TriggeredOutput.fileName: \"dig.owner.${DESC}Triggered.version.sequencer.art\" >> mix.fcl
 echo outputs.TriggerableOutput.fileName: \"dig.owner.${DESC}Triggerable.version.sequencer.art\" >> mix.fcl
+echo outputs.Output.fileName: \"dig.owner.${DESC}.version.sequencer.art\" >> mix.fcl
 
 
 JDSETUP=" --setup ${SETUP} "
