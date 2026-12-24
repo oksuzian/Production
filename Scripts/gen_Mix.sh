@@ -5,7 +5,7 @@
 
 # Function: Print a help message.
 usage() {
-  echo "Usage: $0   [ --primary primary physics process name ]
+  echo "Usage: $0
   [ --campaign campaign name e.g. MDC2020 ]
   [ --mver mixin (input) campaign version e.g. 'p' ]
   [ --over output campaign version e.g. 'v' ]
@@ -128,6 +128,10 @@ while getopts ":-:" options; do
           TB=${!OPTIND}
           OPTIND=$(( $OPTIND + 1 ))
           ;;
+        *)
+          echo "Unknown option ${OPTARG}"
+          exit_abnormal
+          ;;
         esac
         ;;
       :)
@@ -140,7 +144,10 @@ while getopts ":-:" options; do
         ;;
     esac
   done
-
+if (( OPTIND <= $# )); then
+  echo "Unexpected argument ${!OPTIND}"
+  exit_abnormal
+fi
 
 # basic tests
 if [[ ${PRIMARY_DATASET} == "" || ${MIXIN_VERSION} == "" || ${OUTPUT_VERSION} == "" || ${PBEAM} == "" || ${DBPURPOSE} == "" ]]; then
