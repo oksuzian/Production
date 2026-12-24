@@ -31,24 +31,12 @@ physics : {
       StrawDigiCollectionTag  : "SelectReco"
       StrawDigiADCWaveformCollectionTag : "SelectReco"
     }
+  }
+  filters : {
     RegrowLH : {
-      module_type : RegrowLoopHelix
+      @table::Mu2eKinKal.RegrowLH
       KalSeedCollection : KKDe
       ComboHitCollection : RegrowSH
-      StrawDigiIndexMap : "SelectReco:StrawDigiMap"
-      CaloClusterCollection : "CaloClusterMaker"
-      RefitSettings : {
-        @table::Mu2eKinKal.REGROW
-        BFieldCorrection : true
-      }
-      KKFitSettings: {
-        @table::Mu2eKinKal.producers.KKDe.KKFitSettings
-        SampleSurfaces : ["ST_Outer","ST_Front","ST_Back"]
-        AddHits : false
-      }
-      ExtrapolationSettings : @local::Mu2eKinKal.LHDRIFTXTRAP
-      Extend: false
-      debug : 0
     }
   }
   RegrowPath : [ RegrowSH, RegrowLH ]
