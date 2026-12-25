@@ -18,6 +18,3 @@ physics.producers.CalHelixFinderDe.minNHitsTimeCluster     : 7
 physics.producers.TimeClusterFinderDe.MinNHits             : 7
 physics.producers.HelixFinderDe.MinNStrawHits              : 7
 physics.producers.HelixFinderDe.HelixFitter.minNStrawHits  : 7
-
-# helix merging
-physics.producers.MHDe.MinNHitOverlap                      : 7

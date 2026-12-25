@@ -30,8 +30,5 @@ physics.producers.TimeClusterFinderDe.MinNHits             : 10
 physics.producers.HelixFinderDe.MinNStrawHits              : 10
 physics.producers.HelixFinderDe.HelixFitter.minNStrawHits  : 10
 
-# helix merging
-physics.producers.MHDe.MinNHitOverlap                      : 10
-
 # tracker conditions: gas gain, threshold noise and straw response calibration
 #include "Offline/TrackerConditions/fcl/run2conditions_epilog.fcl"

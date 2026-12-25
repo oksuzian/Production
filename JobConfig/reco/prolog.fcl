@@ -49,10 +49,12 @@ Reconstruction : {
     MHDe : {
       @table::TrkReco.producers.MergeHelices
       HelixFinders : [ "AgnosticHelixFinder", "CalHelixFinderDe", "HelixFinderDe" ]
+      SelectBest : false # the track fit chooses between overlapping helices, see AlternateHelices in Mu2eKinKal
     }
     MHDmu : {
       @table::TrkReco.producers.MergeHelices
       HelixFinders : [ "AgnosticHelixFinder" , "CalHelixFinderDmu", "HelixFinderDmu" ]
+      SelectBest : false # the track fit chooses between overlapping helices, see AlternateHelices in Mu2eKinKal
     }
     MHUe : {
       @table::TrkReco.producers.MergeHelices
